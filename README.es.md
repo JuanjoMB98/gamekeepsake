@@ -4,13 +4,17 @@
 
 A minimalist PC game launcher for people who care about their game collection. Browse realistic 3D cases and discs, personalize artwork, discover installed Steam games and add any local Windows executable. Built around a local-first library with controller-friendly desktop and TV modes.
 
-GameKeepsake nace del deseo de preservar la sensación del formato físico, aunque los juegos sean digitales. No archiva juegos ni sustituye las licencias o los clientes de sus tiendas. En desarrollo para Windows 10/11. Consulta las [versiones preliminares y descargas](https://github.com/JuanjoMB98/game-launcher/releases).
+GameKeepsake nace del deseo de preservar la sensación del formato físico, aunque los juegos sean digitales. No archiva juegos ni sustituye las licencias o los clientes de sus tiendas. En desarrollo para Windows 10/11. Consulta las [versiones preliminares y descargas](https://github.com/JuanjoMB98/gamekeepsake/releases).
 
-- [Landing page](website/) — demo interactiva con la misma escena 3D del launcher.
+- [Web oficial](https://juanjomb98.github.io/gamekeepsake/es/) — demo interactiva con la misma escena 3D del launcher.
 - [Contribuir](CONTRIBUTING.md) · [Roadmap](docs/roadmap.md) · [Preparar publicación](docs/publishing.md) · [Privacidad](docs/privacy.md)
 - [MIT](LICENSE) — licencia para el código propio; las imágenes de videojuegos y dependencias de terceros tienen sus condiciones independientes.
 
-[English](README.md) · [Descargas](https://github.com/JuanjoMB98/game-launcher/releases)
+[English](README.md) · [Descargas](https://github.com/JuanjoMB98/gamekeepsake/releases)
+
+[![Vista previa animada de GameKeepsake](website/media/launch-preview.gif)](https://juanjomb98.github.io/gamekeepsake/es/#trailer)
+
+[Ver vídeo promocional con sonido](https://juanjomb98.github.io/gamekeepsake/es/#trailer) · [Código y créditos del vídeo](promo/)
 
 ## Desarrollo
 

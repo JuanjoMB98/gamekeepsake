@@ -12,5 +12,6 @@ const esbuild=require('esbuild');
   await fs.copyFile(path.join(root,'assets','icon.png'),path.join(publicDir,'icon.png'));
   await fs.mkdir(path.join(publicDir,'es'),{recursive:true});
   await fs.copyFile(path.join(root,'website','es','index.html'),path.join(publicDir,'es','index.html'));
+  await fs.cp(path.join(root,'website','media'),path.join(publicDir,'media'),{recursive:true});
   await fs.copyFile(path.join(out,'site.js'),path.join(publicDir,'dist','site.js'));
 })().catch(err=>{console.error(err);process.exitCode=1;});

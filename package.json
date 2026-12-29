@@ -62,12 +62,12 @@
   },
   "license": "MIT",
   "author": "JuanjoMB98",
-  "homepage": "https://github.com/JuanjoMB98/game-launcher",
+  "homepage": "https://github.com/JuanjoMB98/gamekeepsake",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/JuanjoMB98/game-launcher.git"
+    "url": "git+https://github.com/JuanjoMB98/gamekeepsake.git"
   },
   "bugs": {
-    "url": "https://github.com/JuanjoMB98/game-launcher/issues"
+    "url": "https://github.com/JuanjoMB98/gamekeepsake/issues"
   }
 }

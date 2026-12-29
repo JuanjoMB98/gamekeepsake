@@ -3,12 +3,16 @@
   <h1>GameKeepsake</h1>
   <p><strong>Digital games. Physical feeling.</strong></p>
   <p>A minimalist open-source PC game launcher for people who care about their collection.</p>
-  <a href="https://github.com/JuanjoMB98/game-launcher/releases"><img alt="GitHub release" src="https://img.shields.io/github/v/release/JuanjoMB98/game-launcher?include_prereleases&label=release"></a>
-  <a href="https://github.com/JuanjoMB98/game-launcher/actions/workflows/ci.yml"><img alt="Tests and build" src="https://github.com/JuanjoMB98/game-launcher/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/JuanjoMB98/gamekeepsake/releases"><img alt="GitHub release" src="https://img.shields.io/github/v/release/JuanjoMB98/gamekeepsake?include_prereleases&label=release"></a>
+  <a href="https://github.com/JuanjoMB98/gamekeepsake/actions/workflows/ci.yml"><img alt="Tests and build" src="https://github.com/JuanjoMB98/gamekeepsake/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-334b52"></a>
   <img alt="Windows 10 and 11 x64" src="https://img.shields.io/badge/Windows-10%2F11%20x64-334b52">
-  <p><a href="https://github.com/JuanjoMB98/game-launcher/releases"><strong>Download for Windows</strong></a> · <a href="#features">Features</a> · <a href="README.es.md">Español</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
+  <p><a href="https://github.com/JuanjoMB98/gamekeepsake/releases"><strong>Download for Windows</strong></a> · <a href="https://juanjomb98.github.io/gamekeepsake/">Website</a> · <a href="#features">Features</a> · <a href="README.es.md">Español</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
 </div>
+
+[![GameKeepsake launch film preview](website/media/launch-preview.gif)](https://juanjomb98.github.io/gamekeepsake/#trailer)
+
+<p align="center"><a href="https://juanjomb98.github.io/gamekeepsake/#trailer"><strong>Watch the launch film with sound</strong></a> · 24 seconds · <a href="website/media/launch.mp4">MP4</a> · <a href="promo/">Film source and credits</a></p>
 
 ![Interactive DVD collection using original fictional cover art](assets/collection-preview.jpg)
 
@@ -20,7 +24,7 @@ Physical games have a special character: the box, the cover, the spine lined up 
 
 ## Download
 
-Open [GitHub Releases](https://github.com/JuanjoMB98/game-launcher/releases) and choose the latest Windows preview.
+Open [GitHub Releases](https://github.com/JuanjoMB98/gamekeepsake/releases) and choose the latest Windows preview.
 
 | File | Description |
 | --- | --- |
@@ -28,7 +32,7 @@ Open [GitHub Releases](https://github.com/JuanjoMB98/game-launcher/releases) and
 | `GameKeepsake-Portable-<version>-x64.exe` | Run without installation |
 | `SHA256SUMS.txt` | SHA-256 checksums of the downloads |
 
-The project is in preview. The executables are **not digitally signed**; Windows may display a SmartScreen warning. Check the release source and checksum before running. Report issues [here](https://github.com/JuanjoMB98/game-launcher/issues).
+The project is in preview. The executables are **not digitally signed**; Windows may display a SmartScreen warning. Check the release source and checksum before running. Report issues [here](https://github.com/JuanjoMB98/gamekeepsake/issues).
 
 ## Features
 
@@ -64,8 +68,8 @@ In Windows, launch the executable with `--tv` to open full-screen mode. Add it a
 Requires a recent Node.js LTS and npm. Windows 10/11 is the desktop target.
 
 ```bash
-git clone https://github.com/JuanjoMB98/game-launcher.git
-cd game-launcher
+git clone https://github.com/JuanjoMB98/gamekeepsake.git
+cd gamekeepsake
 npm ci
 npm start
 ```

@@ -33,3 +33,5 @@
 .section .feature .feature-copy p{font-size:clamp(16px,1.3vw,18px)}
 .section .mini-data p{font-size:13px;line-height:1.55}
 .section .local-list p{font-size:15px;line-height:1.5}
+
+.film-section{text-align:center;padding-top:0}.film-section h2{margin-bottom:32px}.film-section video{display:block;width:100%;aspect-ratio:16/9;border-radius:20px;box-shadow:0 12px 45px #182b3019;background:#f8f7f4;border:1px solid var(--line);object-fit:contain}.film-section .film-caption{font-size:13px!important;margin:13px 0 0;color:var(--muted)}
