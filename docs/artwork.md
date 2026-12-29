@@ -17,4 +17,16 @@ Selecciona Carátulas, el juego deseado y Cambiar carátula PNG. Gira la caja pa
 
 ## Disco
 
-PNG independiente (no se reutiliza el desplegado de caja). La etiqueta del disco se recorta sobre una superficie circular. Su plantilla definitiva queda pendiente.
+PNG independiente (no se reutiliza el desplegado de caja). La etiqueta del disco se recorta sobre una superficie circular. La plantilla estándar está definida a continuación.
+
+### Plantilla de disco estándar (DVD)
+
+- Resolución recomendada: **2048 × 2048 px**, proporción 1:1 (tolerancia del 1%).
+- Centro: (1024, 1024).
+- Radio físico exterior: 1024 px.
+- Límite exterior imprimible: 997,4 px de radio.
+- Límite interior imprimible: 245,8 px de radio.
+- Agujero central: 143,4 px de radio (286,7 px de diámetro).
+- Entre el agujero y la impresión se genera un núcleo de plástico y metal auténtico en 3D.
+- La etiqueta es una textura plana; la geometría recorta la circunferencia y conserva el agujero real. No hace falta dibujar reflejos, grosor ni materiales en el PNG.
+- Guía visual: [disc-guide.png](templates/disc-guide.png). Úsala como capa de referencia y sustitúyela por tu diseño antes de exportar.

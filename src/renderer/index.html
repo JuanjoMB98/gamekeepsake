@@ -15,7 +15,12 @@
       <button id="disc-mode" aria-pressed="true">Discos</button>
       <button id="case-mode" aria-pressed="false">Carátulas</button>
     </nav>
-    <div class="tools"><button id="refresh" title="Actualizar biblioteca" aria-label="Actualizar biblioteca">↻</button><button id="add">+ Añadir juego</button></div>
+    <div class="tools">
+      <button id="refresh" title="Actualizar biblioteca" aria-label="Actualizar biblioteca">↻</button>
+      <button id="add">+ Añadir juego</button>
+      <button id="fullscreen" aria-pressed="false">Modo TV</button>
+      <button id="options" hidden aria-label="Opciones">Opciones</button>
+    </div>
   </header>
   <main>
     <div id="stage" tabindex="0" aria-label="Catálogo de juegos. Usa las flechas para navegar y espacio para girar." role="region">
@@ -34,5 +39,22 @@
     </div>
     <p id="status" role="status"></p>
   </main>
+  <footer id="tv-hints" hidden aria-label="Controles del mando">
+    <span><kbd>← →</kbd> Navegar</span>
+    <span><kbd class="a">A</kbd> Jugar</span>
+    <span><kbd>RS</kbd> Inspeccionar</span>
+    <span><kbd class="x">X</kbd> / R3 Girar</span>
+    <span><kbd class="y">Y</kbd> Cambiar vista</span>
+    <span><kbd>☰</kbd> Opciones</span>
+  </footer>
+  <dialog id="tv-menu" aria-labelledby="menu-title">
+    <h2 id="menu-title">Opciones</h2>
+    <button id="menu-resume">Continuar</button>
+    <button id="menu-refresh">Actualizar biblioteca</button>
+    <button id="menu-mode">Cambiar visualización</button>
+    <button id="menu-window">Salir del modo TV</button>
+    <button id="menu-quit">Cerrar launcher</button>
+    <p><kbd>↑ ↓</kbd> Elegir <kbd class="a">A</kbd> Confirmar <kbd class="b">B</kbd> Volver</p>
+  </dialog>
 </body>
 </html>

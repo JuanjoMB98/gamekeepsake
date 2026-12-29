@@ -13,12 +13,15 @@
 - [x] Prototipo de catálogo 3D con discos y carátulas.
 - [x] Importación de PNG plano por juego.
 - [x] Proporción y mapeo de carátula desplegada (contraportada, lomo y portada).
-- [ ] Definir plantilla de disco y formatos adicionales de caja.
+- [x] Definir plantilla de disco.
+- [ ] Formatos adicionales de caja.
 - [ ] Generación automática de imágenes y metadatos.
 - [ ] Afinar iluminación, geometría, animación y accesibilidad tras pruebas visuales.
 - Búsqueda, filtros y favoritos.
-- Vista de mando / pantalla completa.
+- [x] Modo TV / pantalla completa con control de mando estándar.
+- [ ] Prueba real de mando a través de Sunshine/Moonlight y retorno desde juegos.
 - Estadísticas de sesiones.
-- Empaquetado e instalador de Windows.
+- [x] Configuración de empaquetado para Windows x64.
+- [ ] Compilar y probar instalador de Windows.
 
 No hay decisiones definitivas de diseño ni integraciones externas comprometidas.

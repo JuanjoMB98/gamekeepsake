@@ -7,9 +7,11 @@ const { ArtworkStore } = require('../storage/artwork-store.cjs');
 const { SteamProvider } = require('../providers/steam.cjs');
 
 let window;
+const launchInTV=process.argv.includes('--tv');
 function createWindow() {
   window = new BrowserWindow({
     width: 1100, height: 720, minWidth: 680, minHeight: 420,
+    fullscreen: launchInTV, autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true, sandbox: true, nodeIntegration: false
@@ -17,6 +19,9 @@ function createWindow() {
   });
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', event => event.preventDefault());
+  const sendFullscreen=()=>window?.webContents.send('window:fullscreen-changed',window.isFullScreen());
+  window.on('enter-full-screen',sendFullscreen);
+  window.on('leave-full-screen',sendFullscreen);
   window.loadFile(path.join(__dirname, '../renderer/index.html'));
 }
 app.whenReady().then(() => {
@@ -37,6 +42,12 @@ app.whenReady().then(() => {
     if (!result.canceled && result.filePaths[0]) await artwork.set(id, result.filePaths[0], kind);
     return artwork.get(id, kind);
   });
+  ipcMain.handle('window:is-fullscreen',()=>window.isFullScreen());
+  ipcMain.handle('window:set-fullscreen',(_,value)=>{
+    if(typeof value!=='boolean')throw new Error('Invalid fullscreen state.');
+    window.setFullScreen(value);return window.isFullScreen();
+  });
+  ipcMain.handle('window:quit',()=>app.quit());
   ipcMain.handle('library:scan', () => library.scan());
   ipcMain.handle('library:launch', (_, id) => library.launch(id));
   ipcMain.handle('library:add', async () => {

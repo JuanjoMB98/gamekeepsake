@@ -9,13 +9,38 @@
     "test": "node --test",
     "check": "node --test",
     "build": "esbuild src/renderer/app.js --bundle --format=iife --outfile=src/renderer/dist/app.js",
-    "prestart": "npm run build"
+    "prestart": "npm run build",
+    "start:tv": "npm run build && electron . --tv",
+    "dist:win": "npm run build && electron-builder --win nsis --x64"
   },
   "devDependencies": {
     "electron": "^39.0.0",
+    "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2"
   },
   "dependencies": {
     "three": "^0.188.0"
+  },
+  "build": {
+    "appId": "com.juanjomb98.gamelauncher",
+    "productName": "Game Launcher",
+    "executableName": "game-launcher",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*.cjs",
+      "src/renderer/index.html",
+      "src/renderer/styles.css",
+      "src/renderer/dist/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }

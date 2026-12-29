@@ -1,6 +1,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { isDiscRatio }=require('../core/disc-layout.cjs');
 const { isCaseRatio } = require('../core/case-layout.cjs');
 const signature = Buffer.from([137,80,78,71,13,10,26,10]);
 
@@ -28,6 +29,9 @@ class ArtworkStore {
     if (!info.isFile() || info.size > 12 * 1024 * 1024) throw new Error('Choose a PNG under 12 MB.');
     const data = await fs.readFile(source);
     const {width,height} = pngDimensions(data);
+    if (kind==='disc' && !isDiscRatio(width,height)) {
+      throw new Error('El disco debe ser un PNG cuadrado (por ejemplo, 2048 × 2048 px).');
+    }
     if (kind==='case' && !isCaseRatio(width,height)) {
       throw new Error('La carátula debe tener una proporción 273:183 (por ejemplo, 2730 × 1830 px), con contraportada, lomo y portada.');
     }

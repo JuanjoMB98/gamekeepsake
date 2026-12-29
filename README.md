@@ -27,3 +27,23 @@ La interfaz provisional permite navegar por la biblioteca en 3D y elegir entre d
 - docs: decisiones y roadmap.
 
 Ver [arquitectura](docs/architecture.md) y [roadmap](docs/roadmap.md).
+
+
+## Modo TV y Moonlight
+
+```bash
+npm run start:tv
+```
+
+En modo TV, navega con la cruceta o el stick; A juega, el stick derecho inspecciona el objeto (regresa al centro al soltarlo), X o R3 gira 180°, Y alterna disco/caja, Start abre opciones. B retrocede en el menú o devuelve un objeto girado a su frente. LB/RB cambian de juego. El teclado sigue disponible (F11, flechas, Enter y Espacio).
+
+Para generar un instalador Windows x64 desde Windows:
+
+```bash
+npm install
+npm run dist:win
+```
+
+El instalador se genera en `dist/`. Configura una aplicación en Sunshine que ejecute `game-launcher.exe --tv` desde la instalación, y abre dicha aplicación en Moonlight. El mando se recibe mediante la API Gamepad estándar de Chromium; no se necesita un servicio adicional dentro del launcher. El mando virtual de Sunshine y el retorno de foco desde cada juego deben validarse en un PC real; el launcher no finaliza ni controla los juegos en ejecución.
+
+En modo TV se ocultan las tareas de gestión de archivos (cambiar PNG, añadir un ejecutable), que siguen disponibles en el escritorio. El menú permite actualizar la biblioteca, cambiar visualización, volver al modo ventana o cerrar el launcher.
