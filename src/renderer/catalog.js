@@ -233,16 +233,16 @@ export class Catalog {
     this.request();
   }
   fit(){
-    // Uniform scale based on the projected bounds of the active game.
+    // Preserve the carousel perspective; use more of the available stage height.
     const corners=[];const x=this.mode==='disc'?1:.99*CASE_LAYOUT.panel/CASE_LAYOUT.height,y=this.mode==='disc'?1:.99;
     for(let i=0;i<4;i++)corners.push(new THREE.Vector3((i&1?1:-1)*x,(i&2?1:-1)*y,0));
     let lo=.2,hi=2;
     for(let n=0;n<24;n++){
       const s=(lo+hi)/2;this.parent.scale.setScalar(s);this.parent.updateMatrixWorld(true);
-      const fits=corners.every(v=>{const p=v.clone().applyMatrix4(this.parent.matrixWorld).project(this.camera);return Math.abs(p.x)<.72&&Math.abs(p.y)<.82;});
+      const fits=corners.every(v=>{const p=v.clone().applyMatrix4(this.parent.matrixWorld).project(this.camera);return Math.abs(p.x)<.72&&Math.abs(p.y)<.88;});
       if(fits)lo=s;else hi=s;
     }
-    this.parent.scale.setScalar(Math.min(lo,this.width<991?1.18:1.08));
+    this.parent.scale.setScalar(Math.min(lo,1.16));
   }
   findObjects() {
     const all=this.items.length?this.items:[{id:'empty',title:'Tu próxima partida'}];

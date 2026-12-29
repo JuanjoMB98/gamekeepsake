@@ -9,6 +9,7 @@ const artLoaded=new Set();
 function render(){
   const game=games[selected];
   ui.title.textContent=game?.title||'Tu colección comienza aquí';
+  ui.title.title=ui.title.textContent;
   ui.platform.textContent=game?({steam:'Steam',manual:'Local'}[game.provider]||game.provider):'';
   ui.index.textContent=game?`${selected+1} / ${games.length}`:'';
   ui.prev.disabled=busy||selected===0;ui.next.disabled=busy||selected>=games.length-1;
