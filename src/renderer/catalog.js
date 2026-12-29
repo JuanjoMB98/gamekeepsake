@@ -135,10 +135,10 @@ function gameCase(title, source, onReady) {
   // Two rounded polypropylene halves separated by a recessed dark seam.
   const half=(depth-seam)/2;
   for(const sign of [-1,1]){
-    const shell=new THREE.Mesh(roundedShell(width,height,half,radius,bevel,.014),plastic);
+    const shell=new THREE.Mesh(roundedShell(width,height,half,radius,bevel,sign),plastic);
     shell.position.z=sign*(half+seam)/2;group.add(shell);
   }
-  const core=new THREE.Mesh(roundedShell(width-.038,height-.023,seam+.015,radius-.008,.003),hinge);
+  const core=new THREE.Mesh(roundedShell(width-.052,height-.023,seam+.015,radius-.008,.003),hinge);
   core.position.x=-.005;group.add(core);
   // A thin sleeve lies against the outer plastic. The three UV regions
   // retain their original orientation and proportions.
