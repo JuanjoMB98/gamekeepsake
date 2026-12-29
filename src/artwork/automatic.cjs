@@ -1,6 +1,7 @@
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const crypto=require('node:crypto');
+const {CoverCentury,wrapRatio}=require('./cover-century.cjs');
 
 const MAX_BYTES=12*1024*1024;
 const portrait=(width,height)=>width>=180&&height>=240&&width/height>=.50&&width/height<=.90;
@@ -50,22 +51,24 @@ function allowedImage(url,provider){
   try{
     const u=new URL(url);
     if(u.protocol!=='https:'||u.username||u.password||u.port)return false;
+    if(provider==='cover-century')return u.hostname==='www.covercentury.com'&&u.pathname.startsWith('/covers/pc/');
     return provider==='steam'?['shared.fastly.steamstatic.com','cdn.cloudflare.steamstatic.com'].includes(u.hostname):
       u.hostname==='cdn.steamgriddb.com'||u.hostname.endsWith('.steamgriddb.com');
   }catch{return false;}
 }
 
 class AutomaticArtwork {
-  constructor({directory,steamRoots=[],fetcher=globalThis.fetch,decode,apiKey=''}){
+  constructor({directory,steamRoots=[],fetcher=globalThis.fetch,decode,apiKey='',fullCover}){
     this.directory=directory;this.steamRoots=steamRoots;this.fetcher=fetcher;this.decode=decode;this.apiKey=String(apiKey||'').trim();
+    this.fullCover=fullCover??new CoverCentury({fetcher,readBody:boundedBody,normalized,download:(url,signal)=>this.getImage(url,'cover-century',wrapRatio,signal)});
     this.pending=new Map();this.missing=new Map();this.queue=Promise.resolve();
   }
   cacheFile(id){return path.join(this.directory,crypto.createHash('sha256').update(id).digest('hex')+'.png');}
-  async convert(data){
+  async convert(data,valid=portrait){
     try{
       if(!data||data.length>MAX_BYTES)return null;
       const decoded=await this.decode(data);
-      return decoded&&portrait(decoded.width,decoded.height)&&decoded.png?.length<=MAX_BYTES?decoded:null;
+      return decoded&&valid(decoded.width,decoded.height)&&decoded.png?.length<=MAX_BYTES?decoded:null;
     }catch{return null;}
   }
   async localSteam(game){
@@ -79,12 +82,12 @@ class AutomaticArtwork {
     }
     return best?.png||null;
   }
-  async getImage(url,provider){
+  async getImage(url,provider,valid=portrait,signal=AbortSignal.timeout(6000)){
     if(!allowedImage(url,provider))return null;
     try{
-      const response=await this.fetcher(url,{signal:AbortSignal.timeout(6000),redirect:'error'});
+      const response=await this.fetcher(url,{signal,redirect:'error',...(provider==='cover-century'?{headers:{'User-Agent':'GameLauncher'}}:{})});
       if(!/^image\/(?:png|jpeg|jpg)(?:;|$)/i.test(response.headers.get('content-type')||''))return null;
-      return (await this.convert(await boundedBody(response)))?.png||null;
+      return (await this.convert(await boundedBody(response),valid))?.png||null;
     }catch{return null;}
   }
   async remoteSteam(game){
@@ -135,22 +138,47 @@ class AutomaticArtwork {
     const grid=await this.steamGridDB(game);
     return grid?{png:grid,provider:'SteamGridDB'}:null;
   }
-  async find(game){
-    const file=this.cacheFile(game.id);
+  async cached(file,type){
     try{
-      const cached=await fs.readFile(file);
-      if(cached.length<=MAX_BYTES)return {type:'front',dataUrl:dataUrl(cached),provider:'Caché local'};
+      const data=await fs.readFile(file);
+      if(data.length<=MAX_BYTES)return {type,dataUrl:dataUrl(data),provider:'Caché local'};
     }catch{}
-    if((this.missing.get(game.id)||0)>Date.now())return null;
+    return null;
+  }
+  async save(file,data){
+    await fs.mkdir(this.directory,{recursive:true});
+    await fs.writeFile(file+'.tmp',data);await fs.rename(file+'.tmp',file);
+  }
+  async checkedRecently(file){
+    try{return Number(await fs.readFile(file,'utf8'))>Date.now();}
+    catch{return false;}
+  }
+  async find(game){
+    // Separate cache keys let existing Steam fronts upgrade to complete wraps.
+    const frontFile=this.cacheFile(game.id),wrapFile=frontFile.replace(/\.png$/,'.wrap.png'),checked=frontFile+'.wrap-check';
+    const wrap=await this.cached(wrapFile,'wrap');
+    if(wrap)return wrap;
+    const front=await this.cached(frontFile,'front');
+    if(await this.checkedRecently(checked)&&front)return front;
+    if((this.missing.get(game.id)||0)>Date.now())return front;
     if(this.pending.has(game.id))return this.pending.get(game.id);
-    // One queued lookup at a time; repeated requests share the same promise.
     const task=this.queue.then(async()=>{
+      if(!await this.checkedRecently(checked)){
+        let full=null,delay=24*60*60*1000;
+        try{full=await this.fullCover.find(game);}
+        catch{delay=15*60*1000;}
+        if(full){
+          await this.save(wrapFile,full).catch(()=>{});
+          return {type:'wrap',dataUrl:dataUrl(full),provider:'Cover Century'};
+        }
+        await this.save(checked,String(Date.now()+delay)).catch(()=>{});
+      }
+      if(front)return front;
       const result=await this.lookup(game);
       if(!result){this.missing.set(game.id,Date.now()+15*60*1000);return null;}
-      await fs.mkdir(this.directory,{recursive:true});
-      await fs.writeFile(file+'.tmp',result.png);await fs.rename(file+'.tmp',file);
+      await this.save(frontFile,result.png).catch(()=>{});
       return {type:'front',dataUrl:dataUrl(result.png),provider:result.provider};
-    }).catch(()=>null).finally(()=>this.pending.delete(game.id));
+    }).catch(()=>front).finally(()=>this.pending.delete(game.id));
     this.pending.set(game.id,task);this.queue=task;
     return task;
   }

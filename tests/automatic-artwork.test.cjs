@@ -12,7 +12,7 @@ const json=data=>response(JSON.stringify({success:true,data}),'application/json'
 async function setup(t,options={}){
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),'auto-art-'));
   t.after(()=>fs.rm(dir,{recursive:true,force:true}));
-  return {dir,service:new AutomaticArtwork({directory:path.join(dir,'cache'),steamRoots:[dir],decode,...options})};
+  return {dir,service:new AutomaticArtwork({directory:path.join(dir,'cache'),steamRoots:[dir],decode,fullCover:{find:async()=>null},...options})};
 }
 test('uses best local Steam portrait including hashed folders, then caches it',async t=>{
   let calls=0;
@@ -69,4 +69,70 @@ test('validates portrait proportions and normalizes titles',()=>{
   assert.equal(portrait(600,900),true);
   assert.equal(portrait(1920,1080),false);
   assert.equal(normalized('  Éxample: 2! '),'example 2');
+});
+
+test('full PC DVD wrap is preferred to an existing cached Steam front and is cached separately',async t=>{
+  const calls=[];
+  const image='https://www.covercentury.com/covers/pc/e/Example%20PC%20DVD%20Cover.jpg';
+  const fetcher=async url=>{
+    calls.push(url);
+    if(url.endsWith('/robots.txt'))return response('User-agent: *\nDisallow: /private','text/plain');
+    if(url.includes('f=Example+PC+DVD+Cover.jpg'))return response('<title>Cover Century</title><table><tr><td>Size</td><td>3240 x 2175</td></tr></table><a href="'+image+'">image</a>','text/html');
+    if(url===image)return response('wrap');
+    if(url.includes('l=e&p=pc'))return response('<title>Cover Century PC Covers</title><a href="index.php?f=Example+2+DVD+Cover.jpg&amp;l=e&amp;p=pc">sequel</a><a href="index.php?f=Example+PC+DVD+Cover.jpg&amp;l=e&amp;p=pc">Example</a>','text/html');
+    throw Error('Unexpected request '+url);
+  };
+  const decodeWrap=bytes=>bytes.toString()==='wrap'?{width:3240,height:2175,png:bytes}:decode(bytes);
+  const {dir,service}=await setup(t,{fetcher,decode:decodeWrap,fullCover:undefined});
+  await fs.mkdir(path.join(dir,'cache'),{recursive:true});
+  await fs.writeFile(service.cacheFile(game.id),'old-front');
+  const result=await service.find(game);
+  assert.equal(result.type,'wrap');
+  assert.equal(result.provider,'Cover Century');
+  assert.equal(result.dataUrl,'data:image/png;base64,'+Buffer.from('wrap').toString('base64'));
+  assert.equal(calls.length,4);
+  assert.ok(calls.every(url=>url.includes('covercentury.com')));
+  assert.equal((await service.find(game)).type,'wrap');
+  assert.equal(calls.length,4);
+});
+test('a similarly named sequel or a front-only PC cover is not accepted; falls back to Steam',async t=>{
+  const calls=[];
+  const {service}=await setup(t,{fullCover:undefined,fetcher:async url=>{
+    calls.push(url);
+    if(url.endsWith('/robots.txt'))return response('', 'text/plain');
+    if(url.includes('f=Example+Cover.jpg'))return response('<title>Cover Century</title> Size 600 x 900 <a href="/covers/pc/e/Example%20Cover.jpg">image</a>','text/html');
+    if(url.includes('l=e&p=pc'))return response('<title>Cover Century PC Covers</title><a href="index.php?f=Example+2+DVD+Cover.jpg&amp;l=e&amp;p=pc">sequel</a><a href="index.php?f=Example+Cover.jpg&amp;l=e&amp;p=pc">Example</a>','text/html');
+    if(url.includes('steamstatic.com'))return response('large');
+    throw Error('Unexpected request '+url);
+  }});
+  assert.equal((await service.find(game)).provider,'Steam');
+  assert.ok(calls.every(url=>!url.includes('Example+2')&&!url.includes('/covers/pc/')));
+  const count=calls.length;
+  assert.equal((await service.find(game)).type,'front');
+  assert.equal(calls.length,count);
+});
+test('respects robots restrictions and uses Steam if the catalog is unavailable',async t=>{
+  const calls=[];
+  const {service}=await setup(t,{fullCover:undefined,fetcher:async url=>{
+    calls.push(url);
+    if(url.endsWith('/robots.txt'))return response('User-agent: *\nDisallow: /index.php','text/plain');
+    if(url.includes('steamstatic.com'))return response('large');
+    throw Error('Unexpected request');
+  }});
+  assert.equal((await service.find(game)).type,'front');
+  assert.equal(calls.filter(url=>url.includes('covercentury.com')).length,1);
+});
+test('follows catalog pagination and checks decoded dimensions before accepting a wrap',async t=>{
+  const calls=[];
+  const {service}=await setup(t,{fullCover:undefined,fetcher:async url=>{
+    calls.push(url);
+    if(url.endsWith('/robots.txt'))return response('','text/plain');
+    if(url.includes('f=Example+Cover.jpg'))return response('<title>Cover Century</title> Size 2730 x 1830 <a href="/covers/pc/e/Example%20Cover.jpg">image</a>','text/html');
+    if(url.includes('currentpage=2'))return response('<title>Cover Century PC Covers</title><a href="index.php?f=Example+Cover.jpg&amp;l=e&amp;p=pc">Example</a>','text/html');
+    if(url.includes('l=e&p=pc'))return response('<title>Cover Century PC Covers</title><a href="index.php?currentpage=2&amp;l=e&amp;p=pc">2</a>','text/html');
+    return response('large'); // actually portrait, even if the detail page claimed otherwise
+  }});
+  assert.equal((await service.find(game)).type,'front');
+  assert.ok(calls.some(url=>url.includes('currentpage=2')));
+  assert.ok(calls.some(url=>url.includes('/covers/pc/')));
 });

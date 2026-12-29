@@ -48,7 +48,7 @@ app.whenReady().then(() => {
     checkId(id);
     const custom=await artwork.get(id,kind);
     if(custom||kind!=='case')return custom;
-    // Custom full wraps always win; downloaded artwork is a separate front-only fallback.
+    // Custom full wraps always win; downloaded full wraps and fronts are cached separately.
     const downloaded=await automatic.find(library.games.get(id));
     return await artwork.get(id,kind)||downloaded;
   });

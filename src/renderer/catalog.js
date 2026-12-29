@@ -149,7 +149,7 @@ function gameCase(title, source, onReady) {
       }
       base.dispose();onReady?.();
     };
-    img.src=source;
+    img.src=source?.type==='wrap'?source.dataUrl:source;
   }
   return group;
 }
@@ -312,7 +312,7 @@ export class Catalog {
     this.fallback.hidden=false;this.fallback.classList.toggle('case',this.mode==='case');this.fallback.replaceChildren();
     const item=this.items[this.index],art=item?.artwork?.[this.mode];
     const el=document.createElement(art?'img':'span');
-    if(art){el.src=art?.type==='front'?art.dataUrl:art;el.alt=item.title;el.classList.toggle('front-only',art?.type==='front');}else el.textContent=item?.title||'Tu próxima partida';
+    if(art){el.src=typeof art==='object'?art.dataUrl:art;el.alt=item.title;el.classList.toggle('front-only',art?.type==='front');}else el.textContent=item?.title||'Tu próxima partida';
     this.fallback.append(el);
   }
   bind(){

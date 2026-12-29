@@ -18,7 +18,7 @@ La interfaz provisional permite navegar por la biblioteca en 3D y elegir entre d
 
 ## Carátulas automáticas
 
-En la vista Carátulas se buscan automáticamente las portadas del juego seleccionado y sus vecinos. Primero se consultan los archivos locales de Steam y, si no existen, su CDN. La integración opcional con SteamGridDB permite ampliar la búsqueda también a juegos añadidos manualmente. Las portadas encontradas se guardan en la caché local; los PNG desplegados personalizados siempre tienen prioridad. Consulta [fuentes y configuración](docs/artwork.md#carátulas-automáticas).
+En la vista Carátulas se busca automáticamente el desplegado completo del juego seleccionado y sus vecinos en el catálogo de PC de Cover Century. Si no se encuentra uno compatible, se consultan los archivos locales de Steam y su CDN. La integración opcional con SteamGridDB permite ampliar la búsqueda también a juegos añadidos manualmente. Las imágenes se guardan en la caché local; los PNG desplegados personalizados siempre tienen prioridad. Consulta [fuentes y configuración](docs/artwork.md#carátulas-automáticas).
 
 ## Arquitectura
 

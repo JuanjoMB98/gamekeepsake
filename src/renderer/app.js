@@ -24,7 +24,7 @@ async function loadNearbyArtwork(){
   await Promise.all(nearby.map(async game=>{
     const key=kind+':'+game.id;
     if(artLoaded.has(key))return;artLoaded.add(key);
-    try{const source=await api.getArtwork(game.id,kind);if(source&&!(source.type==='front'&&typeof games.find(g=>g.id===game.id)?.artwork?.[kind]==='string'))catalog.setArtwork(game.id,source,kind);}
+    try{const source=await api.getArtwork(game.id,kind);if(source&&!(typeof source==='object'&&typeof games.find(g=>g.id===game.id)?.artwork?.[kind]==='string'))catalog.setArtwork(game.id,source,kind);}
     catch{artLoaded.delete(key);}
   }));
 }

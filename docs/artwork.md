@@ -37,12 +37,13 @@ PNG independiente (no se reutiliza el desplegado de caja). La etiqueta del disco
 Por orden de prioridad:
 
 1. PNG completo personalizado.
-2. Portada vertical de la caché local de Steam (incluidos los directorios con hash).
-3. Portada vertical del CDN de Steam, por App ID.
-4. SteamGridDB (opcional), por App ID de Steam o título exacto no ambiguo para los juegos manuales.
-5. Caja neutra con el nombre del juego si no hay imagen.
+2. Desplegado completo del catálogo PC de [Cover Century](https://www.covercentury.com/index.php?p=pccovers), sin clave. Se comprueba el título, las dimensiones indicadas y las dimensiones reales de la imagen.
+3. Portada vertical de la caché local de Steam (incluidos los directorios con hash).
+4. Portada vertical del CDN de Steam, por App ID.
+5. SteamGridDB (opcional), por App ID de Steam o título exacto no ambiguo para los juegos manuales.
+6. Caja neutra con el nombre del juego si no hay imagen.
 
-Las imágenes automáticas se aplican solo al frontal de la caja 3D, conservando su proporción; no se inventan lomos ni contraportadas. Los discos y las carátulas completas siguen siendo personalizables. La caché se guarda en el directorio de datos de la app, fuera del repositorio. La búsqueda se hace al navegar por la vista Carátulas; si se necesita consultar internet, se envía el identificador de Steam o el título del juego, no las rutas de archivos locales.
+Los desplegados completos se aplican automáticamente a las tres caras mediante el mismo mapa UV que los PNG personalizados (contraportada, lomo, portada). Solo se admiten desplegados con la proporción DVD 273:183 (±1%) y al menos 1000 × 650 px. Las portadas de Steam y SteamGridDB se aplican exclusivamente al frontal, sin inventar el resto. El catálogo externo contiene sobre todo juegos con edición física y no garantiza cobertura de todos los títulos. Los discos y las carátulas completas siguen siendo personalizables. La caché se guarda en el directorio de datos de la app, fuera del repositorio. Los frontales descargados en versiones anteriores pueden actualizarse a desplegados completos. Una búsqueda completa sin resultados no se repite hasta pasadas 24 horas; si la web está bloqueada o no disponible, se reintenta tras 15 minutos al volver a consultar el juego. La consulta del catálogo está limitada a seis páginas por letra, cinco candidatos y nueve segundos; respeta las reglas robots.txt y no intenta sortear bloqueos. El catálogo no tiene una API oficial conocida: los cambios en su HTML pueden afectar a la detección. La búsqueda se hace al navegar por la vista Carátulas; si se necesita consultar internet, se envía el identificador de Steam o el título del juego, no las rutas de archivos locales.
 
 Para habilitar SteamGridDB, crea una clave en [preferencias de SteamGridDB](https://www.steamgriddb.com/profile/preferences) y, desde PowerShell:
 
