@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { DISC_LAYOUT } from '../core/disc-layout.cjs';
 import { CASE_LAYOUT, CASE_FACES } from '../core/case-layout.cjs';
+import { DVD_CASE, roundedShell, sleeveGeometry } from './dvd-case.mjs';
 
 const TAU = Math.PI * 2;
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
@@ -125,13 +126,30 @@ function disc(title, source, normals, onReady) {
 function gameCase(title, source, onReady) {
   const frontOnly=source?.type==='front';
   const group=new THREE.Group(),texture=makeTexture(title,frontOnly?source.dataUrl:null,true,onReady,'contain');
-  const shell=new THREE.MeshPhysicalMaterial({color:0x303033,roughness:.37,metalness:.18,clearcoat:.3});
-  const print=new THREE.MeshPhysicalMaterial({map:texture,roughness:.59,metalness:.03,clearcoat:.45});
-  const back=new THREE.MeshPhysicalMaterial({color:0x202126,roughness:.42,metalness:.1,clearcoat:.3});
+  const {width,height,depth,radius,bevel,seam,sleeveScale}=DVD_CASE;
+  const plastic=new THREE.MeshPhysicalMaterial({color:0x252629,roughness:.48,metalness:0,clearcoat:.22,clearcoatRoughness:.48});
+  const hinge=new THREE.MeshPhysicalMaterial({color:0x101114,roughness:.65,metalness:0});
+  const print=new THREE.MeshPhysicalMaterial({map:texture,roughness:.58,metalness:0,clearcoat:.32,clearcoatRoughness:.42});
+  const back=new THREE.MeshPhysicalMaterial({color:0x202126,roughness:.58,metalness:0,clearcoat:.32,clearcoatRoughness:.42});
   const spine=back.clone();
-  const height=1.98,width=height*CASE_LAYOUT.panel/CASE_LAYOUT.height,depth=height*CASE_LAYOUT.spine/CASE_LAYOUT.height;
-  // BoxGeometry slots: right, left, top, bottom, front (+Z), back (-Z).
-  group.add(new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),[shell,spine,shell,shell,print,back]));
+  // Two rounded polypropylene halves separated by a recessed dark seam.
+  const half=(depth-seam)/2;
+  for(const sign of [-1,1]){
+    const shell=new THREE.Mesh(roundedShell(width,height,half,radius,bevel,.014),plastic);
+    shell.position.z=sign*(half+seam)/2;group.add(shell);
+  }
+  const core=new THREE.Mesh(roundedShell(width-.038,height-.023,seam+.015,radius-.008,.003),hinge);
+  core.position.x=-.005;group.add(core);
+  // A thin sleeve lies against the outer plastic. The three UV regions
+  // retain their original orientation and proportions.
+  const sleeveWidth=width*sleeveScale,sleeveHeight=height*sleeveScale;
+  const faceGeometry=sleeveGeometry(sleeveWidth,sleeveHeight,.022);
+  const frontMesh=new THREE.Mesh(faceGeometry,print);
+  frontMesh.position.z=depth/2+.0015;group.add(frontMesh);
+  const backMesh=new THREE.Mesh(faceGeometry.clone(),back);
+  backMesh.rotation.y=Math.PI;backMesh.position.z=-depth/2-.0015;group.add(backMesh);
+  const spineMesh=new THREE.Mesh(sleeveGeometry(depth*sleeveScale,sleeveHeight,.012),spine);
+  spineMesh.rotation.y=-Math.PI/2;spineMesh.position.x=-width/2-.0015;group.add(spineMesh);
   group.userData.textures=[texture];
   if(source&&!frontOnly){
     const img=new Image();
