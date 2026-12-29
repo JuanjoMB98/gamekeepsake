@@ -2,7 +2,7 @@
   "name": "game-launcher",
   "version": "0.1.0",
   "private": true,
-  "description": "A modular desktop launcher for locally installed PC games.",
+  "description": "GameKeepsake: a minimalist PC game launcher for collectors.",
   "main": "src/main/index.cjs",
   "scripts": {
     "start": "electron .",
@@ -11,7 +11,9 @@
     "build": "esbuild src/renderer/app.js --bundle --format=iife --outfile=src/renderer/dist/app.js",
     "prestart": "npm run build",
     "start:tv": "npm run build && electron . --tv",
-    "dist:win": "npm run build && electron-builder --win nsis --x64"
+    "dist:win": "npm run build && electron-builder --win nsis --x64",
+    "build:site": "node scripts/build-site.cjs",
+    "preview:site": "node scripts/preview-site.cjs"
   },
   "devDependencies": {
     "electron": "^39.0.0",
@@ -23,7 +25,7 @@
   },
   "build": {
     "appId": "com.juanjomb98.gamelauncher",
-    "productName": "Game Launcher",
+    "productName": "GameKeepsake",
     "executableName": "game-launcher",
     "directories": {
       "output": "dist"
@@ -33,7 +35,8 @@
       "src/renderer/index.html",
       "src/renderer/styles.css",
       "src/renderer/dist/**",
-      "package.json"
+      "package.json",
+      "LICENSE"
     ],
     "win": {
       "target": "nsis"
@@ -42,5 +45,6 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     }
-  }
+  },
+  "license": "MIT"
 }

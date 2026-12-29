@@ -7,7 +7,7 @@
 - [x] Detección básica de Steam y lanzamiento con su cliente.
 - [ ] Validación de extremo a extremo en Windows.
 - [ ] Epic Games, GOG, Xbox/Microsoft Store, EA app, Ubisoft Connect, Battle.net.
-- [ ] Gestión y edición de juegos manuales.
+- [x] Gestión y edición de juegos manuales.
 
 ## Pendiente de diseño y prioridades
 - [x] Prototipo de catálogo 3D con discos y carátulas.
@@ -15,7 +15,7 @@
 - [x] Proporción y mapeo de carátula desplegada (contraportada, lomo y portada).
 - [x] Definir plantilla de disco.
 - [ ] Formatos adicionales de caja.
-- [ ] Generación automática de imágenes y metadatos.
+- [x] Carátulas automáticas y caché de metadatos.
 - [ ] Afinar iluminación, geometría, animación y accesibilidad tras pruebas visuales.
 - Búsqueda, filtros y favoritos.
 - [x] Modo TV / pantalla completa con control de mando estándar.
@@ -24,4 +24,8 @@
 - [x] Configuración de empaquetado para Windows x64.
 - [ ] Compilar y probar instalador de Windows.
 
-No hay decisiones definitivas de diseño ni integraciones externas comprometidas.
+## Publicación
+- [x] Identidad GameKeepsake y landing de demostración.
+- [x] Licencia MIT propuesta, instrucciones de contribución y workflow manual de Pages.
+- [ ] Revisar licencia, proveedores y nombre antes de publicar.
+- [ ] Primera beta pública para Windows.

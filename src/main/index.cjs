@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain, dialog, shell, nativeImage, safeStorage } = require('electron');
 const path = require('node:path');
+const {resolveUserData}=require('../storage/user-data.cjs');
 const {SettingsStore,SOURCES}=require('../storage/settings-store.cjs');
 const { GameLibrary } = require('../core/library.cjs');
 const { ManualStore } = require('../storage/manual-store.cjs');
@@ -10,11 +11,15 @@ const { AutomaticArtwork }=require('../artwork/automatic.cjs');
 const { GameInfo }=require('../metadata/game-info.cjs');
 const { SteamProvider } = require('../providers/steam.cjs');
 
+const userData=resolveUserData(app.getPath('userData'),app.getPath('appData'));
+require('node:fs').mkdirSync(userData,{recursive:true});
+app.setPath('userData',userData);
+app.setName('GameKeepsake');
 let window;
 const launchInTV=process.argv.includes('--tv');
 function createWindow() {
   window = new BrowserWindow({
-    width: 1100, height: 720, minWidth: 680, minHeight: 420,
+    title:'GameKeepsake', width: 1100, height: 720, minWidth: 680, minHeight: 420,
     fullscreen: launchInTV, autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),

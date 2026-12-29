@@ -186,8 +186,8 @@ function room(renderer) {
 }
 
 export class Catalog {
-  constructor(stage, callback) {
-    this.stage=stage;this.onSelect=callback;this.mode='disc';this.items=[];this.index=0;this.position=0;this.target=0;
+  constructor(stage, callback, {wheelNavigation=true}={}) {
+    this.stage=stage;this.wheelNavigation=wheelNavigation;this.onSelect=callback;this.mode='disc';this.items=[];this.index=0;this.position=0;this.target=0;
     this.objects=new Map();this.flip=0;this.inspection={pad:{x:0,y:0},mouse:{x:0,y:0}};this.wheelEnergy=0;this.wheelTime=0;this.wheelStep=0;
     this.canvas=document.querySelector('#scribble');this.ctx=this.canvas.getContext('2d');this.fallback=document.querySelector('#fallback');
     try {
@@ -355,7 +355,7 @@ export class Catalog {
     stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
     stage.addEventListener('pointerleave',()=>{this.hover=false;this.request();});stage.addEventListener('blur',()=>{this.hover=false;this.request();});
     stage.addEventListener('wheel',e=>{
-      if(!this.items.length)return;e.preventDefault();
+      if(!this.items.length||!this.wheelNavigation)return;e.preventDefault();
       const delta=e.deltaMode===1?e.deltaY*16:Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
       if(Math.abs(delta)<.3)return;
       const now=performance.now(),elapsed=now-this.wheelTime,direction=Math.sign(delta);

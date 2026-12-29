@@ -1,6 +1,14 @@
-# Game Launcher
+# GameKeepsake
 
-Launcher local de videojuegos para Windows. Una sola biblioteca, independientemente de la tienda de origen. Nombre provisional.
+**Digital games. Physical feeling.**
+
+A minimalist PC game launcher for people who care about their game collection. Browse realistic 3D cases and discs, personalize artwork, discover installed Steam games and add any local Windows executable. Built around a local-first library with controller-friendly desktop and TV modes.
+
+GameKeepsake nace del deseo de preservar la sensación del formato físico, aunque los juegos sean digitales. No archiva juegos ni sustituye las licencias o los clientes de sus tiendas. En desarrollo para Windows 10/11; todavía no hay una versión pública ni instalador publicado.
+
+- [Landing page](website/) — demo interactiva con la misma escena 3D del launcher.
+- [Contribuir](CONTRIBUTING.md) · [Roadmap](docs/roadmap.md) · [Preparar publicación](docs/publishing.md) · [Privacidad](docs/privacy.md)
+- [MIT](LICENSE) — licencia propuesta para el código propio; las imágenes de videojuegos y dependencias de terceros tienen sus condiciones independientes.
 
 ## Desarrollo
 
@@ -32,6 +40,15 @@ Por defecto se busca primero un desplegado completo de Cover Century y después 
 
 Pulsa **Información** o la tecla **I** (LB con mando) para abrir un panel lateral sin perder la vista de la caja. Se consulta Steam por App ID y, si no hay datos, IGDB por título exacto de PC cuando sus credenciales están configuradas. La ficha incluye descripción, fecha, estudios, géneros, modos, compatibilidad con mando y valoración cuando están disponibles, junto a hasta cuatro capturas. Las capturas y metadatos se almacenan en `game-info` dentro de los datos de usuario, sin nuevas consultas al reabrir la ficha. **Actualizar** (LT en el mando) repite la búsqueda; conserva los datos anteriores si falla. La ficha se obtiene bajo demanda, no al iniciar la biblioteca. Las horas jugadas y los tráilers no se consultan actualmente.
 
+## Landing page
+
+```bash
+npm run build:site
+npm run preview:site
+```
+
+Abre http://127.0.0.1:4173 (inglés o español mediante el selector de idioma). El sitio cuenta con una colección de demostración ficticia, controles de navegación y cambio entre discos y carátulas. El resultado estático se genera en `website/public/`, listo para publicarse mediante el workflow manual de GitHub Pages. No se publica automáticamente.
+
 ## Arquitectura
 
 - src/main: proceso de escritorio e IPC restringido.
@@ -39,6 +56,7 @@ Pulsa **Información** o la tecla **I** (LB con mando) para abrir un panel later
 - src/providers: adaptadores de cada tienda (descubrimiento y ejecución).
 - src/storage: persistencia local en el directorio de datos de la app.
 - src/renderer: interfaz HTML, CSS y JavaScript, separada del sistema operativo.
+- website: landing pública y colección ficticia; reutiliza la escena 3D del renderer.
 - tests: pruebas automatizadas.
 - docs: decisiones y roadmap.
 
