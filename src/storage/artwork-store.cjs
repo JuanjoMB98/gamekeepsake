@@ -40,15 +40,22 @@ class ArtworkStore {
     await fs.writeFile(target + '.tmp', data);
     await fs.rename(target + '.tmp', target);
   }
+  async remove(id,kind){
+    checkKind(kind);
+    await fs.rm(this.filename(id,kind),{force:true});
+    const legacy=this.filename(id);
+    try{
+      const {width,height}=pngDimensions(await fs.readFile(legacy));
+      if(kind==='case'?isCaseRatio(width,height):isDiscRatio(width,height))await fs.rm(legacy,{force:true});
+    }catch(error){if(error.code!=='ENOENT')throw error;}
+  }
   async get(id, kind = 'disc') {
     checkKind(kind);
     for (const file of [this.filename(id,kind),this.filename(id)]) {
       try {
         const data=await fs.readFile(file);
-        if (kind==='case') {
-          const {width,height}=pngDimensions(data);
-          if (!isCaseRatio(width,height)) continue;
-        }
+        const {width,height}=pngDimensions(data);
+        if (!(kind==='case'?isCaseRatio(width,height):isDiscRatio(width,height))) continue;
         return 'data:image/png;base64,'+data.toString('base64');
       } catch(error) { if(error.code!=='ENOENT') throw error; }
     }

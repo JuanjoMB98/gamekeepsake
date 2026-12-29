@@ -16,9 +16,17 @@ La primera versión permite añadir manualmente ejecutables .exe y detecta insta
 
 La interfaz provisional permite navegar por la biblioteca en 3D y elegir entre discos o carátulas. El selector conserva el juego activo y la preferencia visual se guarda localmente. Cada juego permite asignar un PNG independiente al disco y a la carátula. La carátula es un PNG desplegado en proporción 273:183, dividido automáticamente en contraportada, lomo y portada. Consulta [el formato de carátulas](docs/artwork.md). No se incluyen credenciales ni cuentas de plataformas.
 
+## Ajustes
+
+El botón **Opciones** abre una ventana centrada con tres apartados:
+
+- **General:** vista preferida, descarga automática de carátulas y credenciales opcionales de SteamGridDB e IGDB.
+- **Juegos:** rutas de bibliotecas Steam y gestión de ejecutables manuales (añadir, renombrar, cambiar ruta o quitar de la biblioteca).
+- **Assets:** buscador de juegos, previsualización independiente de carátula y disco, estado y origen del recurso, elección de fuente y actualización bajo demanda. Permite sustituir ambos PNG y restaurar el recurso automático sin modificar los archivos originales.
+
 ## Carátulas automáticas
 
-En la vista Carátulas se busca automáticamente el desplegado completo del juego seleccionado y sus vecinos en el catálogo de PC de Cover Century. Si no se encuentra uno compatible, se consultan los archivos locales de Steam y su CDN. La integración opcional con SteamGridDB permite ampliar la búsqueda también a juegos añadidos manualmente. Las imágenes se guardan en la caché local; los PNG desplegados personalizados siempre tienen prioridad. Consulta [fuentes y configuración](docs/artwork.md#carátulas-automáticas).
+Por defecto se busca primero un desplegado completo de Cover Century y después una portada frontal de Steam, SteamGridDB o IGDB. Los PNG personalizados siempre tienen prioridad. Los archivos descargados se guardan de forma persistente en los datos locales de la aplicación: no se vuelven a descargar al abrirla. Desde Assets puedes elegir una fuente y forzar una nueva descarga sin perder una imagen personalizada. Si no se encuentra una imagen compatible, se mantiene la anterior. Consulta [fuentes y configuración](docs/artwork.md#carátulas-automáticas).
 
 ## Arquitectura
 
@@ -50,4 +58,4 @@ npm run dist:win
 
 El instalador se genera en `dist/`. Configura una aplicación en Sunshine que ejecute `game-launcher.exe --tv` desde la instalación, y abre dicha aplicación en Moonlight. El mando se recibe mediante la API Gamepad estándar de Chromium; no se necesita un servicio adicional dentro del launcher. El mando virtual de Sunshine y el retorno de foco desde cada juego deben validarse en un PC real; el launcher no finaliza ni controla los juegos en ejecución.
 
-En modo TV se ocultan las tareas de gestión de archivos (cambiar PNG, añadir un ejecutable), que siguen disponibles en el escritorio. El menú permite actualizar la biblioteca, cambiar visualización, volver al modo ventana o cerrar el launcher.
+En modo TV se ocultan los botones de gestión de archivos de la biblioteca. El menú rápido permite actualizar la biblioteca, cambiar visualización, abrir Ajustes, volver al modo ventana o cerrar el launcher. Los ajustes pueden recorrerse con el mando; las tareas que requieren texto o un selector de archivos pueden necesitar teclado y ratón.

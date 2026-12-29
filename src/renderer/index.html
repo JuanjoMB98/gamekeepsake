@@ -17,9 +17,8 @@
     </nav>
     <div class="tools">
       <button id="refresh" title="Actualizar biblioteca" aria-label="Actualizar biblioteca">↻</button>
-      <button id="add">+ Añadir juego</button>
       <button id="fullscreen" aria-pressed="false">Modo TV</button>
-      <button id="options" hidden aria-label="Opciones">Opciones</button>
+      <button id="options" aria-label="Opciones">Opciones</button>
     </div>
   </header>
   <main>
@@ -52,9 +51,64 @@
     <button id="menu-resume">Continuar</button>
     <button id="menu-refresh">Actualizar biblioteca</button>
     <button id="menu-mode">Cambiar visualización</button>
+    <button id="menu-settings">Ajustes</button>
     <button id="menu-window">Salir del modo TV</button>
     <button id="menu-quit">Cerrar launcher</button>
     <p><kbd>↑ ↓</kbd> Elegir <kbd class="a">A</kbd> Confirmar <kbd class="b">B</kbd> Volver</p>
+  </dialog>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <aside class="settings-nav">
+      <div class="settings-brand"><span class="brand-mark" aria-hidden="true"></span><strong>Game Launcher</strong></div>
+      <nav aria-label="Secciones de ajustes">
+        <button data-section="general" aria-current="page"><span class="settings-symbol">⚙</span>General</button>
+        <button data-section="games"><span class="settings-symbol">▤</span>Juegos</button>
+        <button data-section="assets"><span class="settings-symbol">▧</span>Assets</button>
+      </nav>
+      <div class="settings-nav-bottom">Biblioteca local</div>
+    </aside>
+    <div class="settings-frame">
+      <div class="settings-heading"><h2 id="settings-title">General</h2><button id="settings-close" aria-label="Cerrar ajustes" title="Cerrar ajustes">×</button></div>
+      <div class="settings-content">
+        <section data-panel="general">
+          <h3>Biblioteca</h3>
+          <div class="settings-group">
+            <label class="setting-row"><span><strong>Descarga automática</strong><small>Buscar carátulas que aún no estén guardadas.</small></span><input id="settings-auto" type="checkbox" class="switch"></label>
+            <label class="setting-row"><span><strong>Vista de la biblioteca</strong></span><select id="settings-view"><option value="case">Carátulas</option><option value="disc">Discos</option></select></label>
+          </div>
+          <h3>Fuentes de imágenes</h3>
+          <div class="settings-group">
+            <div class="setting-row"><span><strong>Cover Century</strong><small>Desplegados completos de PC</small></span><span class="source-state">Sin clave</span></div>
+            <div class="setting-row"><span><strong>Steam</strong><small>Portadas oficiales y archivos locales</small></span><span class="source-state">Sin clave</span></div>
+            <form id="sgdb-form" class="credential-form"><label>SteamGridDB <span id="sgdb-state" class="source-state"></span></label><div class="credential-fields"><input id="sgdb-key" type="password" placeholder="API key" autocomplete="off" aria-label="SteamGridDB API key"><button type="submit">Guardar</button></div><small>Obtén la clave en tu perfil de SteamGridDB.</small></form>
+            <form id="igdb-form" class="credential-form"><label>IGDB <span id="igdb-state" class="source-state"></span></label><div class="credential-fields"><input id="igdb-id" placeholder="Client ID de Twitch" type="password" autocomplete="off" aria-label="IGDB Client ID"><input id="igdb-secret" type="password" placeholder="Client secret" autocomplete="off" aria-label="IGDB Client secret"><button type="submit">Guardar</button></div><small>Credenciales de una aplicación de Twitch Developer.</small></form>
+          </div>
+        </section>
+        <section data-panel="games" hidden>
+          <div class="settings-section-head"><h3>Rutas de Steam</h3><button id="steam-add">+ Añadir carpeta</button></div>
+          <div class="settings-group" id="steam-paths"></div>
+          <div class="settings-section-head"><h3>Juegos instalados</h3><button id="settings-add" class="settings-accent">+ Añadir juego</button></div>
+          <input id="games-search" class="settings-search" type="search" placeholder="Buscar juego…" aria-label="Buscar juego">
+          <div class="settings-group" id="games-list"></div>
+        </section>
+        <section data-panel="assets" hidden>
+          <div class="assets-layout">
+            <div class="assets-list-pane"><input id="assets-search" class="settings-search" type="search" placeholder="Buscar juego…" aria-label="Buscar juego para assets"><div id="assets-list" class="assets-list"></div></div>
+            <div class="asset-detail">
+              <h3 id="asset-title">Selecciona un juego</h3>
+              <div id="asset-detail" hidden>
+                <div class="asset-source"><label for="asset-source">Fuente de carátula</label><select id="asset-source"><option value="auto">Automática · completa primero</option><option value="cover-century">Cover Century</option><option value="steam">Steam</option><option value="steamgriddb">SteamGridDB</option><option value="igdb">IGDB</option></select><button id="asset-refresh" class="settings-accent">Actualizar descarga</button></div>
+                <div class="asset-preview-grid">
+                  <article class="asset-card"><h4>Carátula</h4><div id="case-preview" class="asset-preview"></div><p id="case-state" class="asset-state"></p><button id="case-change">Cambiar PNG</button><button id="case-reset" hidden>Restaurar automática</button></article>
+                  <article class="asset-card"><h4>Disco</h4><div id="disc-preview" class="asset-preview disc-preview"></div><p id="disc-state" class="asset-state"></p><button id="disc-change">Cambiar PNG</button><button id="disc-reset" hidden>Quitar personalizada</button></article>
+                </div>
+                <p id="asset-info" class="asset-note"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p id="settings-status" role="status"></p>
+    </div>
   </dialog>
 </body>
 </html>

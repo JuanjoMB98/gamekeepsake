@@ -13,7 +13,7 @@ Un único PNG horizontal, sin sangrado ni márgenes añadidos. Formato base: **2
 
 Se aceptan otras resoluciones con una desviación de proporción de hasta ±1%, por ejemplo 2048 × 1372. El modelo 3D conserva las proporciones de la caja: ancho 1295, altura 1830, grosor 140. Las tres partes se aplican mediante UV a la cara delantera, la trasera y el lateral izquierdo. La cara de apertura y los cantos superior e inferior son plástico neutro.
 
-Selecciona Carátulas, el juego deseado y Cambiar carátula PNG. Gira la caja para ver la contraportada. Límite: 12 MB y 8192 píxeles por lado.
+En Opciones → Assets, selecciona el juego y Cambiar PNG en Carátula. Gira la caja para ver la contraportada. Límite: 12 MB y 8192 píxeles por lado.
 
 ## Disco
 
@@ -41,15 +41,26 @@ Por orden de prioridad:
 3. Portada vertical de la caché local de Steam (incluidos los directorios con hash).
 4. Portada vertical del CDN de Steam, por App ID.
 5. SteamGridDB (opcional), por App ID de Steam o título exacto no ambiguo para los juegos manuales.
-6. Caja neutra con el nombre del juego si no hay imagen.
+6. IGDB (opcional), por coincidencia exacta del título en PC.
+7. Caja neutra con el nombre del juego si no hay imagen.
 
-Los desplegados completos se aplican automáticamente a las tres caras mediante el mismo mapa UV que los PNG personalizados (contraportada, lomo, portada). Solo se admiten desplegados con la proporción DVD 273:183 (±1%) y al menos 1000 × 650 px. Las portadas de Steam y SteamGridDB se aplican exclusivamente al frontal, sin inventar el resto. El catálogo externo contiene sobre todo juegos con edición física y no garantiza cobertura de todos los títulos. Los discos y las carátulas completas siguen siendo personalizables. La caché se guarda en el directorio de datos de la app, fuera del repositorio. Los frontales descargados en versiones anteriores pueden actualizarse a desplegados completos. Una búsqueda completa sin resultados no se repite hasta pasadas 24 horas; si la web está bloqueada o no disponible, se reintenta tras 15 minutos al volver a consultar el juego. La consulta del catálogo está limitada a seis páginas por letra, cinco candidatos y nueve segundos; respeta las reglas robots.txt y no intenta sortear bloqueos. El catálogo no tiene una API oficial conocida: los cambios en su HTML pueden afectar a la detección. La búsqueda se hace al navegar por la vista Carátulas; si se necesita consultar internet, se envía el identificador de Steam o el título del juego, no las rutas de archivos locales.
+Los desplegados completos se aplican automáticamente a las tres caras mediante el mismo mapa UV que los PNG personalizados (contraportada, lomo, portada). Solo se admiten desplegados con la proporción DVD 273:183 (±1%) y al menos 1000 × 650 px. Las portadas de Steam, SteamGridDB e IGDB se aplican exclusivamente al frontal, sin inventar el resto. El catálogo externo contiene sobre todo juegos con edición física y no garantiza cobertura de todos los títulos.
 
-Para habilitar SteamGridDB, crea una clave en [preferencias de SteamGridDB](https://www.steamgriddb.com/profile/preferences) y, desde PowerShell:
+### Caché y gestión
 
-```powershell
-$env:STEAMGRIDDB_API_KEY = "TU_CLAVE"
-npm start
-```
+- Los archivos descargados, su origen y su fecha se conservan en el directorio de datos de la app, fuera del repositorio. No caducan ni se descargan otra vez al arrancar.
+- Los frontales de versiones anteriores pueden pasar por una búsqueda de migración única a desplegados completos; los recursos ya guardados con los nuevos metadatos no se consultan de nuevo automáticamente.
+- Las búsquedas sin resultado se reintentan como máximo cada 15 minutos al consultar el juego. La descarga automática puede desactivarse desde General.
+- En Assets, selecciona una fuente y pulsa **Actualizar descarga** para repetir la búsqueda. Si no hay resultado, se conserva la imagen anterior. Si existe un PNG personalizado, este sigue siendo el recurso visible hasta restaurar la carátula automática.
+- Los discos se gestionan como PNG personalizados independientes. Las fuentes implementadas no proporcionan etiquetas de discos.
 
-También funciona con `npm run start:tv`. La clave solo está en esa sesión de PowerShell y no se guarda en Git. Sin ella, la búsqueda de Steam funciona igualmente.
+La consulta de Cover Century está limitada a seis páginas por letra, cinco candidatos y nueve segundos; respeta robots.txt y no intenta sortear bloqueos. El catálogo no tiene una API oficial conocida: los cambios en su HTML pueden afectar a la detección. La búsqueda automática se hace al navegar por la vista Carátulas; si se consulta internet, se envía el identificador de Steam o el título del juego, no las rutas de archivos locales.
+
+### Credenciales opcionales
+
+- SteamGridDB: crea una clave en [preferencias de SteamGridDB](https://www.steamgriddb.com/profile/preferences).
+- IGDB: crea una aplicación en [Twitch Developer](https://dev.twitch.tv/console/apps) y consulta la [documentación de IGDB](https://api-docs.igdb.com/). La API tiene condiciones de uso no comercial.
+
+Introduce las credenciales en Opciones → General. Se guardan cifradas mediante el almacén seguro del sistema operativo; cuando no está disponible, solo se mantienen en la sesión. También se admiten variables de entorno `STEAMGRIDDB_API_KEY`, `IGDB_CLIENT_ID` e `IGDB_CLIENT_SECRET`. No se guardan claves en Git.
+
+RAWG, ScreenScraper y TheGamesDB quedan como posibles fuentes futuras. ScreenScraper requiere credenciales de desarrollador para la aplicación.

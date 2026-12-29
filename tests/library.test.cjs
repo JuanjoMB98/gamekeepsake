@@ -45,3 +45,23 @@ test('Steam discovers installed manifests and builds a valid launch URI', async 
   await provider.launch(games[0]);
   assert.equal(uri, 'steam://rungameid/42');
 });
+
+test('manual game can be renamed, moved and removed without changing its ID',async t=>{
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'launcher-edit-'));
+  t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+  const provider=new ManualProvider(new ManualStore(path.join(dir,'games.json')));
+  const game=await provider.add(path.join(dir,'Game.exe'));
+  await provider.update(game.id,{title:'New Name',executable:path.join(dir,'New.exe')});
+  assert.deepEqual((await provider.discover())[0],{id:game.id,title:'New Name',executable:path.join(dir,'New.exe')});
+  await provider.remove(game.id);assert.deepEqual(await provider.discover(),[]);
+});
+test('settings preserve download preference and chosen source across restarts',async t=>{
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'launcher-settings-'));
+  t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+  const {SettingsStore}=require('../src/storage/settings-store.cjs');
+  const file=path.join(dir,'settings.json'),store=new SettingsStore(file);
+  await store.load();await store.update(s=>{s.autoDownload=false;s.sources['steam:42']='igdb';s.steamRoots.push('D:/SteamLibrary');});
+  const reopened=new SettingsStore(file);await reopened.load();
+  assert.equal(reopened.data.autoDownload,false);assert.equal(reopened.data.sources['steam:42'],'igdb');
+  assert.deepEqual(reopened.data.steamRoots,['D:/SteamLibrary']);
+});

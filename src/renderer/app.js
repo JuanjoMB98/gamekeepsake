@@ -1,11 +1,14 @@
 import { Catalog } from './catalog.js';
+import { SettingsPanel } from './settings.js';
 import { GamepadInput,readInspection } from '../core/gamepad.cjs';
 const $=id=>document.getElementById(id);
-const ui=Object.fromEntries(['stage','status','refresh','add','disc-mode','case-mode','platform','title','index','artwork','flip','play','prev','next','fullscreen','options','tv-hints','tv-menu','menu-resume','menu-refresh','menu-mode','menu-window','menu-quit'].map(id=>[id,$(id)]));
+const ui=Object.fromEntries(['stage','status','refresh','disc-mode','case-mode','platform','title','index','artwork','flip','play','prev','next','fullscreen','options','tv-hints','tv-menu','menu-resume','menu-refresh','menu-mode','menu-settings','menu-window','menu-quit'].map(id=>[id,$(id)]));
 const api=window.launcher;
 let games=[],selected=0,busy=false,launching=false,tv=false,mode=localStorage.getItem('catalog-view')==='case'?'case':'disc';
 const catalog=new Catalog(ui.stage,index=>{selected=index;render();loadNearbyArtwork();});
-const artLoaded=new Set();
+const artLoaded=new Set(),artVersion=new Map();
+const settings=new SettingsPanel(api,{games:()=>games,selection:()=>games[selected]?.id,view:()=>mode,setView:setMode,onLibrary:applyLibrary,onArtwork:updateArtwork,onAutoChange:()=>{artLoaded.clear();loadNearbyArtwork();},onClose:()=>ui.stage.focus({preventScroll:true})});
+function updateArtwork(id,kind,source){const key=kind+':'+id;artVersion.set(key,(artVersion.get(key)||0)+1);artLoaded.add(key);catalog.setArtwork(id,source,kind);}
 function render(){
   const game=games[selected];
   ui.title.textContent=game?.title||'Tu colección comienza aquí';
@@ -15,7 +18,7 @@ function render(){
   ui.prev.disabled=busy||selected===0;ui.next.disabled=busy||selected>=games.length-1;
   for(const key of ['artwork','flip','play']){ui[key].hidden=!game;ui[key].disabled=busy;}
   ui.play.disabled=busy||launching;
-  ui.artwork.textContent=mode==='case'?'Cambiar carátula PNG':'Cambiar disco PNG';
+  ui.artwork.textContent='Gestionar assets';
   ui['disc-mode'].setAttribute('aria-pressed',mode==='disc');ui['case-mode'].setAttribute('aria-pressed',mode==='case');
 }
 async function loadNearbyArtwork(){
@@ -24,30 +27,30 @@ async function loadNearbyArtwork(){
   const nearby=games.slice(Math.max(0,selected-3),selected+4).sort((a,b)=>Math.abs(games.indexOf(a)-selected)-Math.abs(games.indexOf(b)-selected));
   await Promise.all(nearby.map(async game=>{
     const key=kind+':'+game.id;
-    if(artLoaded.has(key))return;artLoaded.add(key);
-    try{const source=await api.getArtwork(game.id,kind);if(source&&!(typeof source==='object'&&typeof games.find(g=>g.id===game.id)?.artwork?.[kind]==='string'))catalog.setArtwork(game.id,source,kind);}
+    if(artLoaded.has(key))return;artLoaded.add(key);const version=artVersion.get(key)||0;
+    try{const source=await api.getArtwork(game.id,kind);if(source&&(artVersion.get(key)||0)===version&&!(typeof source==='object'&&typeof games.find(g=>g.id===game.id)?.artwork?.[kind]==='string'))catalog.setArtwork(game.id,source,kind);}
     catch{artLoaded.delete(key);}
   }));
 }
 function setMode(value){
   mode=value;localStorage.setItem('catalog-view',value);catalog.setMode(value);render();loadNearbyArtwork();
 }
+function applyLibrary(result){
+  const id=games[selected]?.id,previousArt=new Map(games.map(game=>[game.id,game.artwork]));
+  games=result.games.map(game=>({...game,artwork:previousArt.get(game.id)}));
+  selected=Math.max(0,games.findIndex(g=>g.id===id));catalog.setItems(games,selected);
+  artLoaded.clear();loadNearbyArtwork();render();
+  ui.status.textContent=result.errors.length?'No se pudieron consultar: '+result.errors.map(e=>e.provider).join(', '):games.length?'':'Añade un juego desde Opciones → Juegos.';
+}
 async function load(action){
-  if(busy)return;busy=true;ui.refresh.disabled=ui.add.disabled=true;render();
-  try{
-    const id=games[selected]?.id;
-    const result=await action();
-    const previousArt=new Map(games.map(game=>[game.id,game.artwork]));
-    games=result.games.map(game=>({...game,artwork:previousArt.get(game.id)}));
-    selected=Math.max(0,games.findIndex(g=>g.id===id));catalog.setItems(games,selected);
-    artLoaded.clear();loadNearbyArtwork();
-    ui.status.textContent=result.errors.length?'No se pudieron consultar: '+result.errors.map(e=>e.provider).join(', '):games.length?'':'Añade un juego o actualiza la biblioteca para buscar Steam.';
-  }catch(error){ui.status.textContent=error.message;}
-  finally{busy=false;ui.refresh.disabled=ui.add.disabled=false;render();}
+  if(busy)return;busy=true;ui.refresh.disabled=true;render();
+  try{applyLibrary(await action());}
+  catch(error){ui.status.textContent=error.message;}
+  finally{busy=false;ui.refresh.disabled=false;render();}
 }
 ui['disc-mode'].onclick=()=>setMode('disc');ui['case-mode'].onclick=()=>setMode('case');
 ui.prev.onclick=()=>catalog.select(selected-1);ui.next.onclick=()=>catalog.select(selected+1);ui.flip.onclick=()=>catalog.turn();
-ui.refresh.onclick=()=>api&&load(api.scan);ui.add.onclick=()=>api&&load(api.add);
+ui.refresh.onclick=()=>api&&load(api.scan);
 async function play(){
   if(!api||!games[selected]||launching||busy)return;
   launching=true;render();const game=games[selected];
@@ -56,9 +59,9 @@ async function play(){
   finally{setTimeout(()=>{launching=false;render();},1200);}
 }
 ui.play.onclick=play;
-ui.artwork.onclick=async()=>{if(!api||!games[selected])return;const id=games[selected].id,kind=mode;try{const art=await api.setArtwork(id,kind);if(art)catalog.setArtwork(id,art,kind);ui.status.textContent='';}catch(error){ui.status.textContent=error.message;}};
+ui.artwork.onclick=()=>settings.open('assets');
 const menu=ui['tv-menu'];
-const menuItems=[ui['menu-resume'],ui['menu-refresh'],ui['menu-mode'],ui['menu-window'],ui['menu-quit']];
+const menuItems=[ui['menu-resume'],ui['menu-refresh'],ui['menu-mode'],ui['menu-settings'],ui['menu-window'],ui['menu-quit']];
 let menuIndex=0;
 function focusMenu(index){
   menuIndex=(index+menuItems.length)%menuItems.length;
@@ -78,7 +81,7 @@ function applyTV(value){
   tv=Boolean(value);
   document.body.classList.toggle('tv-mode',tv);
   ui.fullscreen.setAttribute('aria-pressed',String(tv));
-  ui.options.hidden=!tv;ui['tv-hints'].hidden=!tv;
+  ui['tv-hints'].hidden=!tv;
   if(tv&&!menu.open)ui.stage.focus({preventScroll:true});
   if(!tv)closeMenu();
 }
@@ -89,13 +92,15 @@ async function setTV(value){
   }catch(error){ui.status.textContent=error.message;}
 }
 ui.fullscreen.onclick=()=>setTV(!tv);
-ui.options.onclick=openMenu;
+ui.options.onclick=()=>tv?openMenu():settings.open();
 ui['menu-resume'].onclick=closeMenu;
 ui['menu-refresh'].onclick=()=>{closeMenu();if(api)load(api.scan);};
 ui['menu-mode'].onclick=()=>{toggleView();closeMenu();};
+ui['menu-settings'].onclick=()=>{closeMenu();settings.open();};
 ui['menu-window'].onclick=()=>{closeMenu();setTV(false);};
 ui['menu-quit'].onclick=()=>api?.quit();
 function handleAction(action){
+  if(settings.dialog.open){settings.gamepad(action);return;}
   if(menu.open){
     if(action==='up'||action==='previous')focusMenu(menuIndex-1);
     else if(action==='down'||action==='next')focusMenu(menuIndex+1);
@@ -109,7 +114,7 @@ function handleAction(action){
     case 'confirm':play();break;
     case 'flip':catalog.turn();break;
     case 'view':toggleView();break;
-    case 'menu':openMenu();break;
+    case 'menu':tv?openMenu():settings.open();break;
     case 'back':if(catalog.flip)catalog.turn();break;
     default:break;
   }
@@ -125,13 +130,14 @@ function pollGamepad(time){
     const pads=Array.from(navigator.getGamepads?.()||[]).filter(p=>p?.connected&&p.mapping==='standard');
     const chosen=pads.find(p=>p.index===gamepad.index)||pads[0];
     for(const action of gamepad.poll(chosen,time))handleAction(action);
-    const aim=!menu.open&&gamepad.armed?readInspection(chosen):{x:0,y:0};
+    const aim=!menu.open&&!settings.dialog.open&&gamepad.armed?readInspection(chosen):{x:0,y:0};
     catalog.inspect(aim.x,aim.y);
   }
   requestAnimationFrame(pollGamepad);
 }
 requestAnimationFrame(pollGamepad);
 document.addEventListener('keydown',event=>{
+  if(settings.dialog.open)return;
   if(menu.open){
     const actions={ArrowUp:'up',ArrowDown:'down',Escape:'back'};
     if(actions[event.key]){event.preventDefault();handleAction(actions[event.key]);}
@@ -144,4 +150,4 @@ document.addEventListener('keydown',event=>{
 api?.onFullscreenChanged?.(applyTV);
 api?.isFullscreen?.().then(applyTV).catch(()=>{});
 setMode(mode);
-if(api)load(api.scan);else{catalog.setItems([]);ui.refresh.disabled=ui.add.disabled=true;render();}
+if(api)load(api.scan);else{catalog.setItems([]);ui.refresh.disabled=true;render();}

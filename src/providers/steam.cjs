@@ -44,7 +44,7 @@ class SteamProvider {
         if (!/^\d+$/.test(info.appid || '') || !info.name || !info.installdir || !(Number(info.stateflags) & 4)) continue;
         const installed = await fs.stat(path.join(steamapps, 'common', info.installdir)).catch(() => null);
         if (!installed?.isDirectory()) continue;
-        games.push({ id: 'steam:' + info.appid, title: info.name, appId: info.appid });
+        games.push({ id: 'steam:' + info.appid, title: info.name, appId: info.appid, installDirectory: path.join(steamapps, 'common', info.installdir) });
       }
     }
     return games;

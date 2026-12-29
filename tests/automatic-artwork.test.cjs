@@ -136,3 +136,43 @@ test('follows catalog pagination and checks decoded dimensions before accepting 
   assert.ok(calls.some(url=>url.includes('currentpage=2')));
   assert.ok(calls.some(url=>url.includes('/covers/pc/')));
 });
+
+test('cached downloads survive restart without requests; explicit source refresh preserves old art on failure',async t=>{
+  let lookups=0,remote=0;
+  const {dir,service}=await setup(t,{fullCover:{find:async()=>{lookups++;return Buffer.from('wrap');}},fetcher:async()=>{remote++;return response('large');}});
+  assert.equal((await service.find(game)).type,'wrap');
+  const restarted=new AutomaticArtwork({directory:path.join(dir,'cache'),decode,fullCover:{find:async()=>{throw Error('must not fetch');}},fetcher:async()=>{remote++;return response('large');}});
+  assert.equal((await restarted.find(game)).provider,'Cover Century');
+  assert.equal(remote,0);assert.equal(lookups,1);
+  const updated=await restarted.refresh(game,'steam');
+  assert.equal(updated.updated,true);assert.equal(updated.artwork.type,'front');
+  assert.equal((await restarted.find(game)).provider,'Steam');
+  assert.equal(remote,1);
+  restarted.fetcher=async()=>{throw Error('offline');};
+  const failed=await restarted.refresh(game,'steam');
+  assert.equal(failed.updated,false);
+  assert.equal(failed.artwork.dataUrl,updated.artwork.dataUrl);
+  assert.equal((await restarted.find(game)).type,'front');
+});
+test('automatic search disabled never contacts providers; manual refresh remains available',async t=>{
+  let called=0;
+  const {service}=await setup(t,{fullCover:{find:async()=>{called++;return Buffer.from('wrap');}}});
+  assert.equal(await service.find(game,{enabled:false}),null);
+  assert.equal(called,0);
+  assert.equal((await service.refresh(game,'cover-century')).updated,true);
+  assert.equal((await service.find(game,{enabled:false})).type,'wrap');
+  assert.equal(called,1);
+});
+test('IGDB matches exact PC game and keeps credentials away from image server',async t=>{
+  const calls=[];
+  const {service}=await setup(t,{igdbCredentials:()=>({clientId:'client',secret:'secret'}),fetcher:async(url,options)=>{
+    calls.push({url,options});
+    if(url.includes('id.twitch.tv'))return response(JSON.stringify({access_token:'token',expires_in:3600}),'application/json');
+    if(url.includes('api.igdb.com'))return response(JSON.stringify([{name:'Example',platforms:[6],cover:{image_id:'co123'}},{name:'Example 2',platforms:[6],cover:{image_id:'no'}}]),'application/json');
+    return response('large');
+  }});
+  const result=await service.refresh(local,'igdb');
+  assert.equal(result.updated,true);assert.equal(result.artwork.provider,'IGDB');
+  assert.equal(calls.length,3);assert.equal(calls[1].options.headers.Authorization,'Bearer token');
+  assert.match(calls[2].url,/images\.igdb\.com.*co123\.jpg$/);assert.equal(calls[2].options.headers,undefined);
+});

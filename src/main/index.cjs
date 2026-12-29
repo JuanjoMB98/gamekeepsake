@@ -1,5 +1,6 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, nativeImage, safeStorage } = require('electron');
 const path = require('node:path');
+const {SettingsStore,SOURCES}=require('../storage/settings-store.cjs');
 const { GameLibrary } = require('../core/library.cjs');
 const { ManualStore } = require('../storage/manual-store.cjs');
 const { ManualProvider } = require('../providers/manual.cjs');
@@ -25,14 +26,25 @@ function createWindow() {
   window.on('leave-full-screen',sendFullscreen);
   window.loadFile(path.join(__dirname, '../renderer/index.html'));
 }
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  const settings=new SettingsStore(path.join(app.getPath('userData'),'settings.json'));
+  await settings.load();
   const manual = new ManualProvider(new ManualStore(path.join(app.getPath('userData'), 'games.json')));
   const steam=new SteamProvider(url=>shell.openExternal(url));
+  const baseRoots=[...steam.roots];
+  steam.roots.push(...settings.data.steamRoots.filter(root=>!steam.roots.includes(root)));
   const library=new GameLibrary([manual,steam]);
   const artwork = new ArtworkStore(path.join(app.getPath('userData'), 'artwork'));
+  const sessionCredentials={};
+  const credentials=name=>{
+    if(Object.hasOwn(sessionCredentials,name))return sessionCredentials[name];
+    const environment={sgdb:process.env.STEAMGRIDDB_API_KEY,igdbId:process.env.IGDB_CLIENT_ID,igdbSecret:process.env.IGDB_CLIENT_SECRET}[name];
+    try{if(settings.data.credentials[name]&&safeStorage.isEncryptionAvailable())return safeStorage.decryptString(Buffer.from(settings.data.credentials[name],'base64'));}catch{}
+    return environment||'';
+  };
   const automatic=new AutomaticArtwork({
     directory:path.join(app.getPath('userData'),'automatic-artwork'),
-    steamRoots:steam.roots,apiKey:process.env.STEAMGRIDDB_API_KEY,
+    steamRoots:steam.roots,apiKey:credentials('sgdb'),igdbCredentials:()=>({clientId:credentials('igdbId'),secret:credentials('igdbSecret')}),
     decode:data=>{
       const image=nativeImage.createFromBuffer(data);
       if(image.isEmpty())return null;
@@ -44,12 +56,69 @@ app.whenReady().then(() => {
   const checkId = id => {
     if (typeof id !== 'string' || !library.games.has(id)) throw new Error('Game not found.');
   };
+  const sourceFor=id=>settings.data.sources[id]||'auto';
+  const inspectAssets=async id=>{
+    checkId(id);
+    return {case:await artwork.get(id,'case'),disc:await artwork.get(id,'disc'),automatic:await automatic.read(id),source:sourceFor(id)};
+  };
+  const refreshRoots=()=>{
+    steam.roots.splice(0,steam.roots.length,...new Set([...baseRoots,...settings.data.steamRoots]));
+  };
+  const publicSettings=()=>({autoDownload:settings.data.autoDownload,steamRoots:settings.data.steamRoots,defaultSteamRoots:baseRoots,credentials:{sgdb:!!credentials('sgdb'),igdb:!!(credentials('igdbId')&&credentials('igdbSecret'))}});
+  ipcMain.handle('settings:get',publicSettings);
+  ipcMain.handle('settings:auto',async(_,enabled)=>{
+    if(typeof enabled!=='boolean')throw Error('Valor no válido.');
+    await settings.update(s=>s.autoDownload=enabled);return publicSettings();
+  });
+  ipcMain.handle('settings:credentials',async(_,provider,values)=>{
+    const allowed=provider==='steamgriddb'?['sgdb']:provider==='igdb'?['igdbId','igdbSecret']:null;
+    if(!allowed||!values||allowed.some(name=>typeof values[name]!=='string'||values[name].length>500))throw Error('Credenciales no válidas.');
+    const protectedStorage=safeStorage.isEncryptionAvailable()&&(process.platform!=='linux'||safeStorage.getSelectedStorageBackend?.()!=='basic_text');
+    const changes={};
+    for(const name of allowed){
+      const value=values[name].trim();
+      sessionCredentials[name]=value;
+      changes[name]=value&&protectedStorage?safeStorage.encryptString(value).toString('base64'):null;
+    }
+    await settings.update(s=>{for(const name of allowed){if(changes[name])s.credentials[name]=changes[name];else delete s.credentials[name];}});
+    automatic.apiKey=credentials('sgdb');
+    return {...publicSettings(),sessionOnly:!protectedStorage};
+  });
+  ipcMain.handle('settings:steam-add',async()=>{
+    const result=await dialog.showOpenDialog(window,{properties:['openDirectory'],title:'Seleccionar carpeta de Steam o biblioteca'});
+    if(!result.canceled&&result.filePaths[0]){
+      const root=result.filePaths[0];
+      if(!steam.roots.includes(root)){await settings.update(s=>s.steamRoots.push(root));refreshRoots();}
+    }
+    return {settings:publicSettings(),library:await library.scan()};
+  });
+  ipcMain.handle('settings:steam-remove',async(_,root)=>{
+    if(typeof root!=='string')throw Error('Ruta no válida.');
+    await settings.update(s=>{s.steamRoots=s.steamRoots.filter(p=>p!==root);});refreshRoots();
+    return {settings:publicSettings(),library:await library.scan()};
+  });
+  ipcMain.handle('artwork:inspect',(_,id)=>inspectAssets(id));
+  ipcMain.handle('artwork:refresh',async(_,id,source)=>{
+    checkId(id);
+    if(!SOURCES.includes(source))throw Error('Fuente no válida.');
+    if(source==='steamgriddb'&&!credentials('sgdb'))throw Error('Configura tu API key de SteamGridDB en General.');
+    if(source==='igdb'&&(!credentials('igdbId')||!credentials('igdbSecret')))throw Error('Configura IGDB en General.');
+    await settings.update(s=>s.sources[id]=source);
+    const result=await automatic.refresh(library.games.get(id),source);
+    return {...await inspectAssets(id),updated:result.updated};
+  });
+  ipcMain.handle('artwork:reset',async(_,id,kind)=>{
+    checkId(id);
+    const answer=await dialog.showMessageBox(window,{type:'question',buttons:['Cancelar','Quitar imagen personalizada'],defaultId:0,cancelId:0,message:'¿Restaurar el recurso automático?',detail:'Se quitará la copia personalizada guardada por el launcher; el archivo original no se modifica.'});
+    if(answer.response===1)await artwork.remove(id,kind);
+    return inspectAssets(id);
+  });
   ipcMain.handle('artwork:get', async (_,id,kind)=>{
     checkId(id);
     const custom=await artwork.get(id,kind);
     if(custom||kind!=='case')return custom;
     // Custom full wraps always win; downloaded full wraps and fronts are cached separately.
-    const downloaded=await automatic.find(library.games.get(id));
+    const downloaded=await automatic.find(library.games.get(id),{source:sourceFor(id),enabled:settings.data.autoDownload});
     return await artwork.get(id,kind)||downloaded;
   });
   ipcMain.handle('artwork:set', async (_, id, kind) => {
@@ -75,6 +144,22 @@ app.whenReady().then(() => {
       properties: ['openFile'], filters: [{ name: 'Games', extensions: ['exe'] }]
     });
     if (!result.canceled && result.filePaths[0]) await manual.add(result.filePaths[0]);
+    return library.scan();
+  });
+  ipcMain.handle('library:edit',async(_,id,title,changePath)=>{
+    checkId(id);if(library.games.get(id).provider!=='manual')throw Error('Solo se editan los juegos locales.');
+    let executable;
+    if(changePath){
+      const result=await dialog.showOpenDialog(window,{properties:['openFile'],filters:[{name:'Ejecutable',extensions:['exe']}],title:'Cambiar ejecutable'});
+      if(result.canceled)return library.scan();
+      executable=result.filePaths[0];
+    }
+    await manual.update(id,{title,executable});return library.scan();
+  });
+  ipcMain.handle('library:remove',async(_,id)=>{
+    checkId(id);if(library.games.get(id).provider!=='manual')throw Error('Solo se quitan juegos locales.');
+    const answer=await dialog.showMessageBox(window,{type:'question',buttons:['Cancelar','Quitar de la biblioteca'],defaultId:0,cancelId:0,message:'¿Quitar este juego de la biblioteca?',detail:'No se desinstala el juego ni se elimina su ejecutable.'});
+    if(answer.response===1)await manual.remove(id);
     return library.scan();
   });
   createWindow();
