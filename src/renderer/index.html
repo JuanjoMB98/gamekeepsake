@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:">
+  <title>Game Launcher</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="dist/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><h1>Biblioteca</h1></div>
+    <nav aria-label="Visualización" class="view-switch">
+      <button id="disc-mode" aria-pressed="true">Discos</button>
+      <button id="case-mode" aria-pressed="false">Carátulas</button>
+    </nav>
+    <div class="tools"><button id="refresh" title="Actualizar biblioteca" aria-label="Actualizar biblioteca">↻</button><button id="add">+ Añadir juego</button></div>
+  </header>
+  <main>
+    <div id="stage" tabindex="0" aria-label="Catálogo de juegos. Usa las flechas para navegar y espacio para girar." role="region">
+      <canvas id="scribble" aria-hidden="true"></canvas>
+      <div id="fallback" hidden></div>
+    </div>
+    <section class="selection" aria-label="Juego seleccionado">
+      <button class="arrow" id="prev" aria-label="Juego anterior">←</button>
+      <div class="title-group" aria-live="polite">
+        <p id="platform"></p><h2 id="title">Tu colección comienza aquí</h2><p id="index"></p>
+      </div>
+      <button class="arrow" id="next" aria-label="Juego siguiente">→</button>
+    </section>
+    <div class="actions">
+      <button id="artwork" hidden>Cambiar PNG</button><button id="flip" hidden>Girar</button><button id="play" class="primary" hidden>Jugar</button>
+    </div>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>
