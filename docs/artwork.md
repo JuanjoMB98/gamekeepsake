@@ -17,7 +17,7 @@ En Opciones → Assets, selecciona el juego y Cambiar PNG en Carátula. Gira la 
 
 ## Disco
 
-PNG independiente (no se reutiliza el desplegado de caja). La etiqueta del disco se recorta sobre una superficie circular. La plantilla estándar está definida a continuación.
+Por defecto se reutiliza la portada de la carátula: si es un desplegado, se extrae solo el frontal y se recorta al centro sin deformarlo. La textura se obtiene a partir del recurso ya guardado, sin una segunda descarga. Un PNG de disco independiente siempre tiene prioridad. La etiqueta del disco se recorta sobre una superficie circular. La plantilla estándar está definida a continuación.
 
 ### Plantilla de disco estándar (DVD)
 
@@ -52,9 +52,9 @@ Los desplegados completos se aplican automáticamente a las tres caras mediante 
 - Los frontales de versiones anteriores pueden pasar por una búsqueda de migración única a desplegados completos; los recursos ya guardados con los nuevos metadatos no se consultan de nuevo automáticamente.
 - Las búsquedas sin resultado se reintentan como máximo cada 15 minutos al consultar el juego. La descarga automática puede desactivarse desde General.
 - En Assets, selecciona una fuente y pulsa **Actualizar descarga** para repetir la búsqueda. Si no hay resultado, se conserva la imagen anterior. Si existe un PNG personalizado, este sigue siendo el recurso visible hasta restaurar la carátula automática.
-- Los discos se gestionan como PNG personalizados independientes. Las fuentes implementadas no proporcionan etiquetas de discos.
+- Los discos sin PNG personalizado se generan a partir de la portada guardada (aunque se navegue inicialmente en modo Discos). Las fuentes implementadas no proporcionan etiquetas de discos oficiales.
 
-La consulta de Cover Century está limitada a seis páginas por letra, cinco candidatos y nueve segundos; respeta robots.txt y no intenta sortear bloqueos. El catálogo no tiene una API oficial conocida: los cambios en su HTML pueden afectar a la detección. La búsqueda automática se hace al navegar por la vista Carátulas; si se consulta internet, se envía el identificador de Steam o el título del juego, no las rutas de archivos locales.
+La consulta de Cover Century está limitada a seis páginas por letra, cinco candidatos y nueve segundos; respeta robots.txt y no intenta sortear bloqueos. El catálogo no tiene una API oficial conocida: los cambios en su HTML pueden afectar a la detección. La búsqueda automática se hace al navegar por Carátulas o Discos (si no hay una etiqueta personalizada); si se consulta internet, se envía el identificador de Steam o el título del juego, no las rutas de archivos locales.
 
 ### Credenciales opcionales
 

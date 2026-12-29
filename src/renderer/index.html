@@ -88,7 +88,7 @@
         <section data-panel="general">
           <h3>Biblioteca</h3>
           <div class="settings-group">
-            <label class="setting-row"><span><strong>Descarga automática</strong><small>Buscar carátulas que aún no estén guardadas.</small></span><input id="settings-auto" type="checkbox" class="switch"></label>
+            <label class="setting-row"><span><strong>Descarga automática</strong><small>Buscar carátulas que aún no estén guardadas, también para los discos.</small></span><input id="settings-auto" type="checkbox" class="switch"></label>
             <label class="setting-row"><span><strong>Vista de la biblioteca</strong></span><select id="settings-view"><option value="case">Carátulas</option><option value="disc">Discos</option></select></label>
           </div>
           <h3>Fuentes de imágenes</h3>
@@ -115,7 +115,7 @@
                 <div class="asset-source"><label for="asset-source">Fuente de carátula</label><select id="asset-source"><option value="auto">Automática · completa primero</option><option value="cover-century">Cover Century</option><option value="steam">Steam</option><option value="steamgriddb">SteamGridDB</option><option value="igdb">IGDB</option></select><button id="asset-refresh" class="settings-accent">Actualizar descarga</button></div>
                 <div class="asset-preview-grid">
                   <article class="asset-card"><h4>Carátula</h4><div id="case-preview" class="asset-preview"></div><p id="case-state" class="asset-state"></p><button id="case-change">Cambiar PNG</button><button id="case-reset" hidden>Restaurar automática</button></article>
-                  <article class="asset-card"><h4>Disco</h4><div id="disc-preview" class="asset-preview disc-preview"></div><p id="disc-state" class="asset-state"></p><button id="disc-change">Cambiar PNG</button><button id="disc-reset" hidden>Quitar personalizada</button></article>
+                  <article class="asset-card"><h4>Disco</h4><div id="disc-preview" class="asset-preview disc-preview"></div><p id="disc-state" class="asset-state"></p><button id="disc-change">Cambiar PNG</button><button id="disc-reset" hidden>Restaurar automático</button></article>
                 </div>
                 <p id="asset-info" class="asset-note"></p>
               </div>

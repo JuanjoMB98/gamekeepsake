@@ -124,7 +124,7 @@ export class SettingsPanel{
   }
   acceptAssets(id,data){
     this.onArtwork(id,'case',data.case||data.automatic||null);
-    this.onArtwork(id,'disc',data.disc||null);
+    this.onArtwork(id,'disc',data.disc||data.derivedDisc||null);
     if(this.assetId===id&&this.dialog.open){this.request++;this.renderAssets(data);}
   }
   preview(id,source){
@@ -136,12 +136,12 @@ export class SettingsPanel{
     $('asset-detail').hidden=false;
     $('asset-source').value=data.source||'auto';
     const current=data.case||data.automatic;
-    this.preview('case-preview',current);this.preview('disc-preview',data.disc);
+    this.preview('case-preview',current);this.preview('disc-preview',data.disc||data.derivedDisc);
     $('case-state').textContent=data.case?'PNG personalizado':data.automatic?data.automatic.provider+' · '+(data.automatic.type==='wrap'?'Completa':'Frontal')+' · Guardada':'Sin carátula guardada';
-    $('disc-state').textContent=data.disc?'PNG personalizado':'Sin imagen personalizada';
+    $('disc-state').textContent=data.disc?'PNG personalizado':data.derivedDisc?'Automático · Desde la carátula':'Sin imagen guardada';
     $('case-reset').hidden=!data.case;$('disc-reset').hidden=!data.disc;
     const date=data.automatic?.updatedAt?new Date(data.automatic.updatedAt).toLocaleString('es-ES'):'';
-    $('asset-info').textContent=(data.case&&data.automatic?'Descarga automática en caché: '+data.automatic.provider+'. ':'')+(date?'Última descarga: '+date+'. ':'')+'Los PNG personalizados tienen prioridad. El disco requiere una imagen cuadrada; las fuentes actuales no ofrecen etiquetas de disco.';
+    $('asset-info').textContent=(data.case&&data.automatic?'Descarga automática en caché: '+data.automatic.provider+'. ':'')+(date?'Última descarga: '+date+'. ':'')+'Los PNG personalizados tienen prioridad. El disco usa la portada automáticamente si no se ha asignado un PNG cuadrado personalizado.';
   }
   gamepad(action){
     if(action==='back'||action==='menu'){this.dialog.close();return;}

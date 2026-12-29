@@ -101,7 +101,7 @@ function hubTexture() {
 
 function disc(title, source, normals, onReady) {
   const group = new THREE.Group();
-  const texture = makeTexture(title,source,false,onReady);
+  const texture = makeTexture(title,typeof source==='object'&&source?source.dataUrl:source,false,onReady);
   const face = new THREE.Mesh(annulus(DISC_LAYOUT.hub,DISC_LAYOUT.printOuter),new THREE.MeshPhysicalMaterial({
     map:texture,roughness:.42,metalness:.48,clearcoat:.8,normalMap:normals[0],normalScale:new THREE.Vector2(.3,.3),side:THREE.FrontSide
   }));

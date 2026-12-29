@@ -5,6 +5,7 @@ const { GameLibrary } = require('../core/library.cjs');
 const { ManualStore } = require('../storage/manual-store.cjs');
 const { ManualProvider } = require('../providers/manual.cjs');
 const { ArtworkStore } = require('../storage/artwork-store.cjs');
+const {discFromCover}=require('../artwork/disc-from-cover.cjs');
 const { AutomaticArtwork }=require('../artwork/automatic.cjs');
 const { GameInfo }=require('../metadata/game-info.cjs');
 const { SteamProvider } = require('../providers/steam.cjs');
@@ -74,9 +75,11 @@ app.whenReady().then(async () => {
     return gameInfo.get(library.games.get(id),force);
   });
   const sourceFor=id=>settings.data.sources[id]||'auto';
+  const createDisc=cover=>discFromCover(cover,dataUrl=>nativeImage.createFromDataURL(dataUrl));
   const inspectAssets=async id=>{
     checkId(id);
-    return {case:await artwork.get(id,'case'),disc:await artwork.get(id,'disc'),automatic:await automatic.read(id),source:sourceFor(id)};
+    const [customCase,disc,downloaded]=await Promise.all([artwork.get(id,'case'),artwork.get(id,'disc'),automatic.read(id)]);
+    return {case:customCase,disc,automatic:downloaded,derivedDisc:disc?null:createDisc(customCase||downloaded),source:sourceFor(id)};
   };
   const refreshRoots=()=>{
     steam.roots.splice(0,steam.roots.length,...new Set([...baseRoots,...settings.data.steamRoots]));
@@ -133,8 +136,14 @@ app.whenReady().then(async () => {
   ipcMain.handle('artwork:get', async (_,id,kind)=>{
     checkId(id);
     const custom=await artwork.get(id,kind);
-    if(custom||kind!=='case')return custom;
-    // Custom full wraps always win; downloaded full wraps and fronts are cached separately.
+    if(custom)return custom;
+    // Disc art is derived on demand from the same cached cover, not another download.
+    if(kind==='disc'){
+      const customCase=await artwork.get(id,'case');
+      if(customCase)return createDisc(customCase);
+      const downloaded=await automatic.find(library.games.get(id),{source:sourceFor(id),enabled:settings.data.autoDownload});
+      return await artwork.get(id,'disc')||createDisc(await artwork.get(id,'case')||downloaded);
+    }
     const downloaded=await automatic.find(library.games.get(id),{source:sourceFor(id),enabled:settings.data.autoDownload});
     return await artwork.get(id,kind)||downloaded;
   });
