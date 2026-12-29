@@ -14,7 +14,11 @@ npm test
 
 La primera versión permite añadir manualmente ejecutables .exe y detecta instalaciones de Steam en ubicaciones habituales y bibliotecas configuradas. Para una instalación de Steam no estándar, configura la variable de entorno STEAM_PATH con la carpeta de Steam.
 
-La interfaz provisional permite navegar por la biblioteca en 3D y elegir entre discos o carátulas. El selector conserva el juego activo y la preferencia visual se guarda localmente. Cada juego permite asignar un PNG independiente al disco y a la carátula. La carátula es un PNG desplegado en proporción 273:183, dividido automáticamente en contraportada, lomo y portada. Consulta [el formato de carátulas](docs/artwork.md). No se incluyen credenciales, cuentas de plataformas ni servicios cloud.
+La interfaz provisional permite navegar por la biblioteca en 3D y elegir entre discos o carátulas. El selector conserva el juego activo y la preferencia visual se guarda localmente. Cada juego permite asignar un PNG independiente al disco y a la carátula. La carátula es un PNG desplegado en proporción 273:183, dividido automáticamente en contraportada, lomo y portada. Consulta [el formato de carátulas](docs/artwork.md). No se incluyen credenciales ni cuentas de plataformas.
+
+## Carátulas automáticas
+
+En la vista Carátulas se buscan automáticamente las portadas del juego seleccionado y sus vecinos. Primero se consultan los archivos locales de Steam y, si no existen, su CDN. La integración opcional con SteamGridDB permite ampliar la búsqueda también a juegos añadidos manualmente. Las portadas encontradas se guardan en la caché local; los PNG desplegados personalizados siempre tienen prioridad. Consulta [fuentes y configuración](docs/artwork.md#carátulas-automáticas).
 
 ## Arquitectura
 

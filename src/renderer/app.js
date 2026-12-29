@@ -20,12 +20,13 @@ function render(){
 async function loadNearbyArtwork(){
   if(!api)return;
   const kind=mode;
-  for(const game of games.slice(Math.max(0,selected-3),selected+4)){
+  const nearby=games.slice(Math.max(0,selected-3),selected+4).sort((a,b)=>Math.abs(games.indexOf(a)-selected)-Math.abs(games.indexOf(b)-selected));
+  await Promise.all(nearby.map(async game=>{
     const key=kind+':'+game.id;
-    if(artLoaded.has(key))continue;artLoaded.add(key);
-    try{const source=await api.getArtwork(game.id,kind);if(source)catalog.setArtwork(game.id,source,kind);}
+    if(artLoaded.has(key))return;artLoaded.add(key);
+    try{const source=await api.getArtwork(game.id,kind);if(source&&!(source.type==='front'&&typeof games.find(g=>g.id===game.id)?.artwork?.[kind]==='string'))catalog.setArtwork(game.id,source,kind);}
     catch{artLoaded.delete(key);}
-  }
+  }));
 }
 function setMode(value){
   mode=value;localStorage.setItem('catalog-view',value);catalog.setMode(value);render();loadNearbyArtwork();

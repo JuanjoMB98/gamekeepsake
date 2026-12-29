@@ -30,3 +30,25 @@ PNG independiente (no se reutiliza el desplegado de caja). La etiqueta del disco
 - Entre el agujero y la impresión se genera un núcleo de plástico y metal auténtico en 3D.
 - La etiqueta es una textura plana; la geometría recorta la circunferencia y conserva el agujero real. No hace falta dibujar reflejos, grosor ni materiales en el PNG.
 - Guía visual: [disc-guide.png](templates/disc-guide.png). Úsala como capa de referencia y sustitúyela por tu diseño antes de exportar.
+
+
+## Carátulas automáticas
+
+Por orden de prioridad:
+
+1. PNG completo personalizado.
+2. Portada vertical de la caché local de Steam (incluidos los directorios con hash).
+3. Portada vertical del CDN de Steam, por App ID.
+4. SteamGridDB (opcional), por App ID de Steam o título exacto no ambiguo para los juegos manuales.
+5. Caja neutra con el nombre del juego si no hay imagen.
+
+Las imágenes automáticas se aplican solo al frontal de la caja 3D, conservando su proporción; no se inventan lomos ni contraportadas. Los discos y las carátulas completas siguen siendo personalizables. La caché se guarda en el directorio de datos de la app, fuera del repositorio. La búsqueda se hace al navegar por la vista Carátulas; si se necesita consultar internet, se envía el identificador de Steam o el título del juego, no las rutas de archivos locales.
+
+Para habilitar SteamGridDB, crea una clave en [preferencias de SteamGridDB](https://www.steamgriddb.com/profile/preferences) y, desde PowerShell:
+
+```powershell
+$env:STEAMGRIDDB_API_KEY = "TU_CLAVE"
+npm start
+```
+
+También funciona con `npm run start:tv`. La clave solo está en esa sesión de PowerShell y no se guarda en Git. Sin ella, la búsqueda de Steam funciona igualmente.

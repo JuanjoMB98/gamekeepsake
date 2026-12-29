@@ -8,7 +8,7 @@ const damp = (a, b, rate, dt) => THREE.MathUtils.lerp(a, b, 1 - Math.exp(-rate *
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const palette = ['#495c67','#666d5e','#6d5353','#4c5369','#786b54','#5e626a'];
 
-function makeTexture(title, source, isCase, onReady) {
+function makeTexture(title, source, isCase, onReady, fit='cover') {
   const canvas = document.createElement('canvas');
   const designWidth=768,designHeight=isCase?1080:768;
   canvas.width = source&&!isCase?DISC_LAYOUT.size:designWidth; canvas.height = source&&!isCase?DISC_LAYOUT.size:designHeight;
@@ -37,8 +37,9 @@ function makeTexture(title, source, isCase, onReady) {
     img.onload = () => {
       if (texture.userData.disposed) return;
       ctx.setTransform(1,0,0,1,0,0);
-      const scale = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
+      const scale = (fit==='contain'?Math.min:Math.max)(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if(fit==='contain'){ctx.fillStyle='#24272b';ctx.fillRect(0,0,canvas.width,canvas.height);}
       ctx.drawImage(img, (canvas.width - img.naturalWidth * scale) / 2, (canvas.height - img.naturalHeight * scale) / 2, img.naturalWidth * scale, img.naturalHeight * scale);
       texture.needsUpdate = true; onReady?.();
     };
@@ -122,7 +123,8 @@ function disc(title, source, normals, onReady) {
   return group;
 }
 function gameCase(title, source, onReady) {
-  const group=new THREE.Group(),texture=makeTexture(title,null,true,onReady);
+  const frontOnly=source?.type==='front';
+  const group=new THREE.Group(),texture=makeTexture(title,frontOnly?source.dataUrl:null,true,onReady,'contain');
   const shell=new THREE.MeshPhysicalMaterial({color:0x303033,roughness:.37,metalness:.18,clearcoat:.3});
   const print=new THREE.MeshPhysicalMaterial({map:texture,roughness:.59,metalness:.03,clearcoat:.45});
   const back=new THREE.MeshPhysicalMaterial({color:0x202126,roughness:.42,metalness:.1,clearcoat:.3});
@@ -131,7 +133,7 @@ function gameCase(title, source, onReady) {
   // BoxGeometry slots: right, left, top, bottom, front (+Z), back (-Z).
   group.add(new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),[shell,spine,shell,shell,print,back]));
   group.userData.textures=[texture];
-  if(source){
+  if(source&&!frontOnly){
     const img=new Image();
     img.onload=()=>{
       if(texture.userData.disposed)return;
@@ -310,7 +312,7 @@ export class Catalog {
     this.fallback.hidden=false;this.fallback.classList.toggle('case',this.mode==='case');this.fallback.replaceChildren();
     const item=this.items[this.index],art=item?.artwork?.[this.mode];
     const el=document.createElement(art?'img':'span');
-    if(art){el.src=art;el.alt=item.title;}else el.textContent=item?.title||'Tu próxima partida';
+    if(art){el.src=art?.type==='front'?art.dataUrl:art;el.alt=item.title;el.classList.toggle('front-only',art?.type==='front');}else el.textContent=item?.title||'Tu próxima partida';
     this.fallback.append(el);
   }
   bind(){

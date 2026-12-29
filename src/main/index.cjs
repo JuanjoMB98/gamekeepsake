@@ -1,9 +1,10 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, nativeImage } = require('electron');
 const path = require('node:path');
 const { GameLibrary } = require('../core/library.cjs');
 const { ManualStore } = require('../storage/manual-store.cjs');
 const { ManualProvider } = require('../providers/manual.cjs');
 const { ArtworkStore } = require('../storage/artwork-store.cjs');
+const { AutomaticArtwork }=require('../artwork/automatic.cjs');
 const { SteamProvider } = require('../providers/steam.cjs');
 
 let window;
@@ -26,12 +27,31 @@ function createWindow() {
 }
 app.whenReady().then(() => {
   const manual = new ManualProvider(new ManualStore(path.join(app.getPath('userData'), 'games.json')));
-  const library = new GameLibrary([manual, new SteamProvider(url => shell.openExternal(url))]);
+  const steam=new SteamProvider(url=>shell.openExternal(url));
+  const library=new GameLibrary([manual,steam]);
   const artwork = new ArtworkStore(path.join(app.getPath('userData'), 'artwork'));
+  const automatic=new AutomaticArtwork({
+    directory:path.join(app.getPath('userData'),'automatic-artwork'),
+    steamRoots:steam.roots,apiKey:process.env.STEAMGRIDDB_API_KEY,
+    decode:data=>{
+      const image=nativeImage.createFromBuffer(data);
+      if(image.isEmpty())return null;
+      const {width,height}=image.getSize();
+      if(width>8192||height>8192)return null;
+      return {width,height,png:image.toPNG()};
+    }
+  });
   const checkId = id => {
     if (typeof id !== 'string' || !library.games.has(id)) throw new Error('Game not found.');
   };
-  ipcMain.handle('artwork:get', (_, id, kind) => { checkId(id); return artwork.get(id, kind); });
+  ipcMain.handle('artwork:get', async (_,id,kind)=>{
+    checkId(id);
+    const custom=await artwork.get(id,kind);
+    if(custom||kind!=='case')return custom;
+    // Custom full wraps always win; downloaded artwork is a separate front-only fallback.
+    const downloaded=await automatic.find(library.games.get(id));
+    return await artwork.get(id,kind)||downloaded;
+  });
   ipcMain.handle('artwork:set', async (_, id, kind) => {
     checkId(id);
     if (kind !== 'case' && kind !== 'disc') throw new Error('Invalid artwork type.');
