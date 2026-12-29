@@ -12,7 +12,8 @@
 ## Pendiente de diseño y prioridades
 - [x] Prototipo de catálogo 3D con discos y carátulas.
 - [x] Importación de PNG plano por juego.
-- [ ] Definir plantillas, dimensiones, recortes y formatos de carátula, disco, lomo y reverso.
+- [x] Proporción y mapeo de carátula desplegada (contraportada, lomo y portada).
+- [ ] Definir plantilla de disco y formatos adicionales de caja.
 - [ ] Generación automática de imágenes y metadatos.
 - [ ] Afinar iluminación, geometría, animación y accesibilidad tras pruebas visuales.
 - Búsqueda, filtros y favoritos.

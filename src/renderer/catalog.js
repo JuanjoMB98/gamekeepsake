@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CASE_LAYOUT, CASE_FACES } from '../core/case-layout.cjs';
 
 const TAU = Math.PI * 2;
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
@@ -117,12 +118,33 @@ function disc(title, source, normals, onReady) {
   return group;
 }
 function gameCase(title, source, onReady) {
-  const group=new THREE.Group(),texture=makeTexture(title,source,true,onReady);
+  const group=new THREE.Group(),texture=makeTexture(title,null,true,onReady);
   const shell=new THREE.MeshPhysicalMaterial({color:0x303033,roughness:.37,metalness:.18,clearcoat:.3});
   const print=new THREE.MeshPhysicalMaterial({map:texture,roughness:.59,metalness:.03,clearcoat:.45});
   const back=new THREE.MeshPhysicalMaterial({color:0x202126,roughness:.42,metalness:.1,clearcoat:.3});
-  group.add(new THREE.Mesh(new THREE.BoxGeometry(1.38,1.98,.12),[shell,shell,shell,shell,print,back]));
-  group.userData.texture=texture;
+  const spine=back.clone();
+  const height=1.98,width=height*CASE_LAYOUT.panel/CASE_LAYOUT.height,depth=height*CASE_LAYOUT.spine/CASE_LAYOUT.height;
+  // BoxGeometry slots: right, left, top, bottom, front (+Z), back (-Z).
+  group.add(new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),[shell,spine,shell,shell,print,back]));
+  group.userData.textures=[texture];
+  if(source){
+    const img=new Image();
+    img.onload=()=>{
+      if(texture.userData.disposed)return;
+      const base=new THREE.Texture(img);
+      base.colorSpace=THREE.SRGBColorSpace;
+      // Crop by normalized UVs without baking three separate files.
+      for(const [name,material] of Object.entries({front:print,back,spine})){
+        const tex=base.clone(),face=CASE_FACES[name];
+        tex.offset.x=face.offset;tex.repeat.x=face.width;
+        tex.needsUpdate=true;
+        material.color.set(0xffffff);material.map=tex;material.needsUpdate=true;
+        group.userData.textures.push(tex);
+      }
+      base.dispose();onReady?.();
+    };
+    img.src=source;
+  }
   return group;
 }
 function room(renderer) {
@@ -171,8 +193,9 @@ export class Catalog {
   setMode(mode) {
     if(this.mode===mode)return;this.mode=mode;this.flip=0;this.clear();this.updateFallback();this.request();
   }
-  setArtwork(id,art) {
-    const item=this.items.find(g=>g.id===id);if(!item)return;item.art=art;
+  setArtwork(id,art,kind=this.mode) {
+    const item=this.items.find(g=>g.id===id);if(!item)return;item.artwork={...item.artwork,[kind]:art};
+    if(kind!==this.mode)return;
     for(const [index,obj] of this.objects){if(this.items[index]?.id===id){this.disposeObject(obj);this.objects.delete(index);}}
     this.updateFallback();this.request();
   }
@@ -193,7 +216,7 @@ export class Catalog {
   }
   fit(){
     // Uniform scale based on the projected bounds of the active game.
-    const corners=[];const x=this.mode==='disc'?1:.69,y=this.mode==='disc'?1:.99;
+    const corners=[];const x=this.mode==='disc'?1:.99*CASE_LAYOUT.panel/CASE_LAYOUT.height,y=this.mode==='disc'?1:.99;
     for(let i=0;i<4;i++)corners.push(new THREE.Vector3((i&1?1:-1)*x,(i&2?1:-1)*y,0));
     let lo=.2,hi=2;
     for(let n=0;n<24;n++){
@@ -209,12 +232,13 @@ export class Catalog {
     for(const [i,object] of this.objects)if(i<start||i>end){this.disposeObject(object);this.objects.delete(i);}
     for(let i=start;i<=end;i++){
       if(this.objects.has(i))continue;
-      const item=all[i],obj=this.mode==='disc'?disc(item.title,item.art,this.normals,()=>this.request()):gameCase(item.title,item.art,()=>this.request());
+      const item=all[i],obj=this.mode==='disc'?disc(item.title,item.artwork?.disc,this.normals,()=>this.request()):gameCase(item.title,item.artwork?.case,()=>this.request());
       obj.userData.index=i;obj.userData.animated=false;this.parent.add(obj);this.objects.set(i,obj);
     }
   }
   disposeObject(object){
-    this.parent?.remove(object);const tex=object.userData.texture;tex.userData.disposed=true;tex.dispose();
+    this.parent?.remove(object);
+    for(const tex of object.userData.textures||[object.userData.texture]){tex.userData.disposed=true;tex.dispose();}
     const materials=new Set();object.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});materials.forEach(m=>m.dispose());
   }
   clear(){for(const object of this.objects.values())this.disposeObject(object);this.objects.clear();if(this.renderer&&!this.lost)this.fit();}
@@ -267,9 +291,9 @@ export class Catalog {
   updateFallback(){
     if(!this.lost)return;
     this.fallback.hidden=false;this.fallback.classList.toggle('case',this.mode==='case');this.fallback.replaceChildren();
-    const item=this.items[this.index];
-    const el=document.createElement(item?.art?'img':'span');
-    if(item?.art){el.src=item.art;el.alt=item.title;}else el.textContent=item?.title||'Tu próxima partida';
+    const item=this.items[this.index],art=item?.artwork?.[this.mode];
+    const el=document.createElement(art?'img':'span');
+    if(art){el.src=art;el.alt=item.title;}else el.textContent=item?.title||'Tu próxima partida';
     this.fallback.append(el);
   }
   bind(){

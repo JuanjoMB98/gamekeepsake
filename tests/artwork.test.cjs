@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { ArtworkStore } = require('../src/storage/artwork-store.cjs');
 
-test('PNG artwork is stored by game ID, independent of presentation', async t => {
+test('PNG disc artwork is stored by game ID', async t => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'launcher-art-'));
   t.after(() => fs.rm(dir, { recursive:true, force:true }));
   const store = new ArtworkStore(path.join(dir, 'artwork'));

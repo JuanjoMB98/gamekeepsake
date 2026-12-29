@@ -26,14 +26,16 @@ app.whenReady().then(() => {
   const checkId = id => {
     if (typeof id !== 'string' || !library.games.has(id)) throw new Error('Game not found.');
   };
-  ipcMain.handle('artwork:get', (_, id) => { checkId(id); return artwork.get(id); });
-  ipcMain.handle('artwork:set', async (_, id) => {
+  ipcMain.handle('artwork:get', (_, id, kind) => { checkId(id); return artwork.get(id, kind); });
+  ipcMain.handle('artwork:set', async (_, id, kind) => {
     checkId(id);
+    if (kind !== 'case' && kind !== 'disc') throw new Error('Invalid artwork type.');
     const result = await dialog.showOpenDialog(window, {
+      title: kind==='case' ? 'Carátula desplegada PNG (273:183)' : 'Imagen de disco PNG',
       properties: ['openFile'], filters: [{ name: 'PNG image', extensions: ['png'] }]
     });
-    if (!result.canceled && result.filePaths[0]) await artwork.set(id, result.filePaths[0]);
-    return artwork.get(id);
+    if (!result.canceled && result.filePaths[0]) await artwork.set(id, result.filePaths[0], kind);
+    return artwork.get(id, kind);
   });
   ipcMain.handle('library:scan', () => library.scan());
   ipcMain.handle('library:launch', (_, id) => library.launch(id));
