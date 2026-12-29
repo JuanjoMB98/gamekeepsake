@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {GamepadInput,readActions,readInspection}=require('../src/core/gamepad.cjs');
 const pad=(pressed=[],axes=[0,0],index=0)=>({index,mapping:'standard',axes,buttons:Array.from({length:17},(_,index)=>({pressed:pressed.includes(index),value:pressed.includes(index)?1:0}))});
 test('Standard controller buttons map to catalog controls',()=>{
-  assert.deepEqual([...readActions(pad([0,2,3,4,9,13]))],['confirm','flip','view','previous','menu','down']);
+  assert.deepEqual([...readActions(pad([0,2,3,4,9,13]))],['confirm','flip','view','info','menu','down']);
   assert.deepEqual([...readActions(pad([],[-.8,0]))],['previous']);
   assert.deepEqual([...readActions(pad([],[.2,.3]))],[]);
 });

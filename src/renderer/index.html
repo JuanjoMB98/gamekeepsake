@@ -22,7 +22,7 @@
     </div>
   </header>
   <main>
-    <div id="stage" tabindex="0" aria-label="Catálogo de juegos. Usa las flechas para navegar y espacio para girar." role="region">
+    <div id="stage" tabindex="0" aria-label="Catálogo de juegos. Usa las flechas para navegar, espacio para girar e I para información." role="region">
       <canvas id="scribble" aria-hidden="true"></canvas>
       <div id="fallback" hidden></div>
     </div>
@@ -34,9 +34,24 @@
       <button class="arrow" id="next" aria-label="Juego siguiente">→</button>
     </section>
     <div class="actions">
-      <button id="artwork" hidden>Cambiar PNG</button><button id="flip" hidden>Girar</button><button id="play" class="primary" hidden>Jugar</button>
+      <button id="info-toggle" aria-controls="game-info" aria-expanded="false" title="Información (I)" hidden>ⓘ Información</button><button id="artwork" hidden>Cambiar PNG</button><button id="flip" hidden>Girar</button><button id="play" class="primary" hidden>Jugar</button>
     </div>
     <p id="status" role="status"></p>
+    <aside id="game-info" aria-labelledby="info-title" hidden inert>
+      <div class="info-heading"><span>Información del juego</span><button id="info-close" aria-label="Cerrar información" title="Cerrar información">×</button></div>
+      <div id="info-scroll" tabindex="0" aria-label="Detalles del juego">
+        <p id="info-platform"></p>
+        <h2 id="info-title"></h2>
+        <p id="info-message" role="status"></p>
+        <div id="info-content" hidden>
+          <div id="info-genres" class="info-tags"></div>
+          <p id="info-description"></p>
+          <dl id="info-facts"></dl>
+          <section id="info-gallery" hidden><h3>Capturas</h3><div id="info-screenshots"></div></section>
+        </div>
+      </div>
+      <div class="info-footer"><small id="info-source"></small><span class="info-tv-refresh"><kbd>LT</kbd></span><button id="info-refresh" title="Volver a consultar y guardar los datos">↻ Actualizar</button></div>
+    </aside>
   </main>
   <footer id="tv-hints" hidden aria-label="Controles del mando">
     <span><kbd>← →</kbd> Navegar</span>
@@ -44,6 +59,7 @@
     <span><kbd>RS</kbd> Inspeccionar</span>
     <span><kbd class="x">X</kbd> / R3 Girar</span>
     <span><kbd class="y">Y</kbd> Cambiar vista</span>
+    <span><kbd>LB</kbd> <span id="tv-info-label">Información</span></span>
     <span><kbd>☰</kbd> Opciones</span>
   </footer>
   <dialog id="tv-menu" aria-labelledby="menu-title">

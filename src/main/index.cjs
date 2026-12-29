@@ -6,6 +6,7 @@ const { ManualStore } = require('../storage/manual-store.cjs');
 const { ManualProvider } = require('../providers/manual.cjs');
 const { ArtworkStore } = require('../storage/artwork-store.cjs');
 const { AutomaticArtwork }=require('../artwork/automatic.cjs');
+const { GameInfo }=require('../metadata/game-info.cjs');
 const { SteamProvider } = require('../providers/steam.cjs');
 
 let window;
@@ -56,6 +57,22 @@ app.whenReady().then(async () => {
   const checkId = id => {
     if (typeof id !== 'string' || !library.games.has(id)) throw new Error('Game not found.');
   };
+  const gameInfo=new GameInfo({
+    directory:path.join(app.getPath('userData'),'game-info'),
+    credentials:()=>({clientId:credentials('igdbId'),secret:credentials('igdbSecret')}),
+    decode:data=>{
+      const image=nativeImage.createFromBuffer(data);
+      if(image.isEmpty())return null;
+      const {width,height}=image.getSize();
+      if(width>8192||height>8192||width<1||height<1)return null;
+      return (width>1280?image.resize({width:1280,quality:'good'}):image).toJPEG(82);
+    }
+  });
+  ipcMain.handle('game-info:get',(_,id,force=false)=>{
+    checkId(id);
+    if(typeof force!=='boolean')throw Error('Valor no válido.');
+    return gameInfo.get(library.games.get(id),force);
+  });
   const sourceFor=id=>settings.data.sources[id]||'auto';
   const inspectAssets=async id=>{
     checkId(id);

@@ -222,4 +222,4 @@ class AutomaticArtwork {
     });
   }
 }
-module.exports={AutomaticArtwork,steamCoverPaths,portrait,normalized,allowedImage};
+module.exports={AutomaticArtwork,steamCoverPaths,portrait,normalized,allowedImage,boundedBody};

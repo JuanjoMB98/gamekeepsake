@@ -1,5 +1,5 @@
 // Controller actions are independent from Electron, WebGL and the DOM.
-const BUTTONS={0:'confirm',1:'back',2:'flip',3:'view',4:'previous',5:'next',8:'menu',9:'menu',11:'flip',12:'up',13:'down',14:'previous',15:'next'};
+const BUTTONS={0:'confirm',1:'back',2:'flip',3:'view',4:'info',5:'next',6:'info-refresh',8:'menu',9:'menu',11:'flip',12:'up',13:'down',14:'previous',15:'next'};
 const REPEAT=new Set(['previous','next','up','down']);
 function readActions(pad){
   const actions=new Set();

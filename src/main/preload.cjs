@@ -1,5 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('launcher', {
+  getGameInfo:(id,force=false)=>ipcRenderer.invoke('game-info:get',id,force),
   scan: () => ipcRenderer.invoke('library:scan'),
   add: () => ipcRenderer.invoke('library:add'),
   edit:(id,title,changePath)=>ipcRenderer.invoke('library:edit',id,title,changePath),
