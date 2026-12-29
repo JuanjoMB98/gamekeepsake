@@ -19,7 +19,7 @@ let window;
 const launchInTV=process.argv.includes('--tv');
 function createWindow() {
   window = new BrowserWindow({
-    title:'GameKeepsake', width: 1100, height: 720, minWidth: 680, minHeight: 420,
+    title:'GameKeepsake', icon:path.join(__dirname,'../../assets/icon.png'), width: 1100, height: 720, minWidth: 680, minHeight: 420,
     fullscreen: launchInTV, autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),

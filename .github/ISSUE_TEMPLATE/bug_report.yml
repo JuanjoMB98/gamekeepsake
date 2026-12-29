@@ -1,0 +1,34 @@
+name: Bug report
+description: Report a problem with GameKeepsake
+title: "[Bug] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Explain what you expected and what actually happened.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: GameKeepsake version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and installation type
+      placeholder: Windows 11 / installer or portable
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Include screenshots if useful. Remove game paths, account details and API keys before uploading.

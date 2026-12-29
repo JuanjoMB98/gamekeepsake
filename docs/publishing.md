@@ -1,6 +1,6 @@
 # Publishing GameKeepsake
 
-The current repository is private while the first release is being refined. The application and website have separate build commands. No public release or deployment is created automatically.
+The application and website have separate build commands. The Windows preview workflow creates downloadable GitHub releases for new versions. The landing deployment remains manual.
 
 ## Local landing page
 
@@ -21,8 +21,8 @@ After approving the name, license, privacy and asset policy, make the repository
 1. Verify installed Steam paths, manual executables, keyboard/mouse controls, imports, cache migration and real controller input (including Sunshine/Moonlight).
 2. Run `npm ci`, `npm test`, `npm run dist:win` on a Windows machine, then install and test the generated .exe.
 3. Review any unsigned-installer security warning; do not claim signing or a verified release until tested.
-4. Create an appropriately labelled preview release on GitHub and attach the installer.
-5. Update the website's development-status copy and download link only when a release is available.
+4. Update the package version and create `docs/releases/v<version>.md`. The **Windows preview release** workflow builds the installer/portable files on Windows and publishes the version to GitHub Releases with SHA-256 checksums. Existing tags are not overwritten.
+5. Verify the release files are accessible before sharing downloads.
 
 The existing internal package name, executable name and application ID are retained so existing shortcuts and Sunshine configuration are not broken. Existing user profiles are reused without moving or deleting files.
 

@@ -1,83 +1,105 @@
-# GameKeepsake
+<div align="center">
+  <img src="assets/icon.png" width="100" alt="GameKeepsake icon">
+  <h1>GameKeepsake</h1>
+  <p><strong>Digital games. Physical feeling.</strong></p>
+  <p>A minimalist open-source PC game launcher for people who care about their collection.</p>
+  <a href="https://github.com/JuanjoMB98/game-launcher/releases"><img alt="GitHub release" src="https://img.shields.io/github/v/release/JuanjoMB98/game-launcher?include_prereleases&label=release"></a>
+  <a href="https://github.com/JuanjoMB98/game-launcher/actions/workflows/ci.yml"><img alt="Tests and build" src="https://github.com/JuanjoMB98/game-launcher/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-334b52"></a>
+  <img alt="Windows 10 and 11 x64" src="https://img.shields.io/badge/Windows-10%2F11%20x64-334b52">
+  <p><a href="https://github.com/JuanjoMB98/game-launcher/releases"><strong>Download for Windows</strong></a> · <a href="#features">Features</a> · <a href="README.es.md">Español</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
+</div>
 
-**Digital games. Physical feeling.**
+![Interactive DVD collection using original fictional cover art](assets/collection-preview.jpg)
 
-A minimalist PC game launcher for people who care about their game collection. Browse realistic 3D cases and discs, personalize artwork, discover installed Steam games and add any local Windows executable. Built around a local-first library with controller-friendly desktop and TV modes.
+*Actual 3D catalog demo with fictional games and original artwork.*
 
-GameKeepsake nace del deseo de preservar la sensación del formato físico, aunque los juegos sean digitales. No archiva juegos ni sustituye las licencias o los clientes de sus tiendas. En desarrollo para Windows 10/11; todavía no hay una versión pública ni instalador publicado.
+## Why GameKeepsake?
 
-- [Landing page](website/) — demo interactiva con la misma escena 3D del launcher.
-- [Contribuir](CONTRIBUTING.md) · [Roadmap](docs/roadmap.md) · [Preparar publicación](docs/publishing.md) · [Privacidad](docs/privacy.md)
-- [MIT](LICENSE) — licencia propuesta para el código propio; las imágenes de videojuegos y dependencias de terceros tienen sus condiciones independientes.
+Physical games have a special character: the box, the cover, the spine lined up on the shelf. GameKeepsake brings that feeling back to a digital collection. A clean, local-first launcher that puts your games front and center.
 
-## Desarrollo
+## Download
 
-Requisitos: Windows 10/11, Node.js y npm. El frontend usa Three.js y se compila automáticamente con esbuild antes de arrancar.
+Open [GitHub Releases](https://github.com/JuanjoMB98/game-launcher/releases) and choose the latest Windows preview.
+
+| File | Description |
+| --- | --- |
+| `GameKeepsake-Setup-<version>-x64.exe` | Recommended installer for Windows 10/11 (64-bit) |
+| `GameKeepsake-Portable-<version>-x64.exe` | Run without installation |
+| `SHA256SUMS.txt` | SHA-256 checksums of the downloads |
+
+The project is in preview. The executables are **not digitally signed**; Windows may display a SmartScreen warning. Check the release source and checksum before running. Report issues [here](https://github.com/JuanjoMB98/game-launcher/issues).
+
+## Features
+
+- **3D collection:** browse realistic DVD cases and discs, rotate and inspect them.
+- **Your artwork:** import a full wrap PNG, including spine and back, or a separate disc PNG.
+- **Automatic covers:** optional sources, a persistent local cache, and manual overrides.
+- **One library:** detect installed Steam games and add executables from other stores manually.
+- **Game information:** descriptions, release dates, genres, and cached screenshots on demand.
+- **TV mode:** controller navigation, right-stick inspection and full-screen display designed for Moonlight/Sunshine.
+- **Local-first:** no separate GameKeepsake account; paths, settings and cached assets stay on your PC.
+
+GameKeepsake launches your installed games through their existing clients or executables. It does not provide games, bypass DRM, or replace storefront licenses.
+
+## Getting started
+
+Install the app or run the portable version. Steam games are detected automatically; use **Options → Games** to add other local executables and Steam library folders. **Options → Assets** lets you replace artwork, select a provider, and refresh the cache.
+
+| Controller | Action |
+| --- | --- |
+| Left stick / D-pad | Browse |
+| A | Play |
+| Right stick | Inspect |
+| X / R3 | Rotate |
+| Y | Switch cases/discs |
+| LB / B | Open/close information |
+| LT (in information panel) | Refresh |
+| Start | Options |
+
+In Windows, launch the executable with `--tv` to open full-screen mode. Add it as an application in Sunshine to use the launcher with Moonlight. Real controller streaming and live external API behavior are still being validated.
+
+## Development
+
+Requires a recent Node.js LTS and npm. Windows 10/11 is the desktop target.
 
 ```bash
-npm install
+git clone https://github.com/JuanjoMB98/game-launcher.git
+cd game-launcher
+npm ci
 npm start
-npm test
 ```
 
-La primera versión permite añadir manualmente ejecutables .exe y detecta instalaciones de Steam en ubicaciones habituales y bibliotecas configuradas. Para una instalación de Steam no estándar, configura la variable de entorno STEAM_PATH con la carpeta de Steam.
-
-La interfaz provisional permite navegar por la biblioteca en 3D y elegir entre discos o carátulas. El selector conserva el juego activo y la preferencia visual se guarda localmente. Cada juego permite asignar un PNG independiente al disco y a la carátula. Si no se configura un PNG de disco, se reutiliza automáticamente el frontal de la carátula sin descargar otra imagen. La carátula es un PNG desplegado en proporción 273:183, dividido automáticamente en contraportada, lomo y portada. Consulta [el formato de carátulas](docs/artwork.md). No se incluyen credenciales ni cuentas de plataformas.
-
-## Ajustes
-
-El botón **Opciones** abre una ventana centrada con tres apartados:
-
-- **General:** vista preferida, descarga automática de carátulas y credenciales opcionales de SteamGridDB e IGDB.
-- **Juegos:** rutas de bibliotecas Steam y gestión de ejecutables manuales (añadir, renombrar, cambiar ruta o quitar de la biblioteca).
-- **Assets:** buscador de juegos, previsualización independiente de carátula y disco, estado y origen del recurso, elección de fuente y actualización bajo demanda. Permite sustituir ambos PNG y restaurar el recurso automático sin modificar los archivos originales.
-
-## Carátulas automáticas
-
-Por defecto se busca primero un desplegado completo de Cover Century y después una portada frontal de Steam, SteamGridDB o IGDB. Los PNG personalizados siempre tienen prioridad. Los archivos descargados se guardan de forma persistente en los datos locales de la aplicación: no se vuelven a descargar al abrirla. Desde Assets puedes elegir una fuente y forzar una nueva descarga sin perder una imagen personalizada. Si no se encuentra una imagen compatible, se mantiene la anterior. Consulta [fuentes y configuración](docs/artwork.md#carátulas-automáticas).
-
-## Ficha de información
-
-Pulsa **Información** o la tecla **I** (LB con mando) para abrir un panel lateral sin perder la vista de la caja. Se consulta Steam por App ID y, si no hay datos, IGDB por título exacto de PC cuando sus credenciales están configuradas. La ficha incluye descripción, fecha, estudios, géneros, modos, compatibilidad con mando y valoración cuando están disponibles, junto a hasta cuatro capturas. Las capturas y metadatos se almacenan en `game-info` dentro de los datos de usuario, sin nuevas consultas al reabrir la ficha. **Actualizar** (LT en el mando) repite la búsqueda; conserva los datos anteriores si falla. La ficha se obtiene bajo demanda, no al iniciar la biblioteca. Las horas jugadas y los tráilers no se consultan actualmente.
-
-## Landing page
-
 ```bash
+npm test
+npm run build
 npm run build:site
 npm run preview:site
 ```
 
-Abre http://127.0.0.1:4173 (inglés o español mediante el selector de idioma). El sitio cuenta con una colección de demostración ficticia, controles de navegación y cambio entre discos y carátulas. El resultado estático se genera en `website/public/`, listo para publicarse mediante el workflow manual de GitHub Pages. No se publica automáticamente.
+The bilingual landing page runs at http://127.0.0.1:4173 and shares the real Three.js catalog. The deployable static website is generated into `website/public/`.
 
-## Arquitectura
-
-- src/main: proceso de escritorio e IPC restringido.
-- src/core: modelo de biblioteca y ejecución de juegos.
-- src/providers: adaptadores de cada tienda (descubrimiento y ejecución).
-- src/storage: persistencia local en el directorio de datos de la app.
-- src/renderer: interfaz HTML, CSS y JavaScript, separada del sistema operativo.
-- website: landing pública y colección ficticia; reutiliza la escena 3D del renderer.
-- tests: pruebas automatizadas.
-- docs: decisiones y roadmap.
-
-Ver [arquitectura](docs/architecture.md) y [roadmap](docs/roadmap.md).
-
-
-## Modo TV y Moonlight
+Build the Windows installer and portable executable on Windows:
 
 ```bash
-npm run start:tv
-```
-
-En modo TV, navega con la cruceta o el stick; A juega, el stick derecho inspecciona el objeto (regresa al centro al soltarlo), X o R3 gira 180°, Y alterna disco/caja, Start abre opciones. B retrocede en el menú o devuelve un objeto girado a su frente. RB cambia al siguiente juego, LB abre o cierra la ficha de información. Dentro de la ficha, arriba/abajo desplaza el contenido, B la cierra y LT actualiza la información. El teclado sigue disponible (F11, flechas, Enter y Espacio).
-
-Para generar un instalador Windows x64 desde Windows:
-
-```bash
-npm install
 npm run dist:win
 ```
 
-El instalador se genera en `dist/`. Configura una aplicación en Sunshine que ejecute `game-launcher.exe --tv` desde la instalación, y abre dicha aplicación en Moonlight. El mando se recibe mediante la API Gamepad estándar de Chromium; no se necesita un servicio adicional dentro del launcher. El mando virtual de Sunshine y el retorno de foco desde cada juego deben validarse en un PC real; el launcher no finaliza ni controla los juegos en ejecución.
+Outputs are generated in `dist/`. The GitHub Actions release workflow builds Windows binaries and checksums from a new version, and publishes them as a preview release.
 
-En modo TV se ocultan los botones de gestión de archivos de la biblioteca. El menú rápido permite actualizar la biblioteca, cambiar visualización, abrir Ajustes, volver al modo ventana o cerrar el launcher. Los ajustes pueden recorrerse con el mando; las tareas que requieren texto o un selector de archivos pueden necesitar teclado y ratón.
+## Documentation & community
+
+- [Spanish guide](README.es.md)
+- [Artwork formats and providers](docs/artwork.md)
+- [Architecture](docs/architecture.md)
+- [Privacy](docs/privacy.md)
+- [Roadmap](docs/roadmap.md)
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
+- [Publishing guide](docs/publishing.md)
+
+## License
+
+GameKeepsake's source code is licensed under the [MIT License](LICENSE). Game artwork and third-party dependencies keep their respective rights and licenses. The public demo uses fictional artwork created for this project.
+
+Created by [JuanjoMB98](https://github.com/JuanjoMB98).

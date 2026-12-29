@@ -9,6 +9,7 @@ const esbuild=require('esbuild');
   const publicDir=path.join(root,'website','public');
   await fs.rm(publicDir,{recursive:true,force:true});await fs.mkdir(path.join(publicDir,'dist'),{recursive:true});
   for(const name of ['index.html','styles.css'])await fs.copyFile(path.join(root,'website',name),path.join(publicDir,name));
+  await fs.copyFile(path.join(root,'assets','icon.png'),path.join(publicDir,'icon.png'));
   await fs.mkdir(path.join(publicDir,'es'),{recursive:true});
   await fs.copyFile(path.join(root,'website','es','index.html'),path.join(publicDir,'es','index.html'));
   await fs.copyFile(path.join(out,'site.js'),path.join(publicDir,'dist','site.js'));

@@ -11,7 +11,7 @@
     "build": "esbuild src/renderer/app.js --bundle --format=iife --outfile=src/renderer/dist/app.js",
     "prestart": "npm run build",
     "start:tv": "npm run build && electron . --tv",
-    "dist:win": "npm run build && electron-builder --win nsis --x64",
+    "dist:win": "npm run build && electron-builder --win --x64 --publish never",
     "build:site": "node scripts/build-site.cjs",
     "preview:site": "node scripts/preview-site.cjs"
   },
@@ -36,15 +36,38 @@
       "src/renderer/styles.css",
       "src/renderer/dist/**",
       "package.json",
-      "LICENSE"
+      "LICENSE",
+      "assets/icon.png"
     ],
     "win": {
-      "target": "nsis"
+      "icon": "assets/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "artifactName": "GameKeepsake-Setup-${version}-${arch}.${ext}",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "GameKeepsake-Portable-${version}-${arch}.${ext}"
     }
   },
-  "license": "MIT"
+  "license": "MIT",
+  "author": "JuanjoMB98",
+  "homepage": "https://github.com/JuanjoMB98/game-launcher",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JuanjoMB98/game-launcher.git"
+  },
+  "bugs": {
+    "url": "https://github.com/JuanjoMB98/game-launcher/issues"
+  }
 }
