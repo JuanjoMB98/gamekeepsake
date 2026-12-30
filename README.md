@@ -9,7 +9,9 @@
   <p><a href="#download"><strong>Download for Windows</strong></a> · <a href="https://juanjomb98.github.io/gamekeepsake/">Live demo</a> · <a href="README.es.md">Español</a></p>
 </div>
 
-![GameKeepsake promotional film showcasing the 3D collection](website/media/gamekeepsake-readme.gif)
+<p align="center">
+  <img src="website/media/gamekeepsake-readme.gif" alt="GameKeepsake promotional film showcasing the 3D collection" width="100%">
+</p>
 
 <p align="center"><a href="https://juanjomb98.github.io/gamekeepsake/#trailer">Watch the film with sound</a> · <a href="promo/">Film source and credits</a></p>
 

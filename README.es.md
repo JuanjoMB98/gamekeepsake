@@ -9,7 +9,9 @@
   <p><a href="#descarga"><strong>Descargar para Windows</strong></a> · <a href="https://juanjomb98.github.io/gamekeepsake/es/">Demo interactiva</a> · <a href="README.md">English</a></p>
 </div>
 
-![Vídeo promocional de la colección 3D de GameKeepsake](website/media/gamekeepsake-readme.gif)
+<p align="center">
+  <img src="website/media/gamekeepsake-readme.gif" alt="Vídeo promocional de la colección 3D de GameKeepsake" width="100%">
+</p>
 
 <p align="center"><a href="https://juanjomb98.github.io/gamekeepsake/es/#trailer">Ver vídeo con sonido</a> · <a href="promo/">Código y créditos del vídeo</a></p>
 
