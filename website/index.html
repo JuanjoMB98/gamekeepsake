@@ -1,40 +1,23 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f7f4">
-  <meta name="description" content="GameKeepsake is a minimalist, open-source PC game launcher. Preserve the feeling of a physical collection with interactive 3D cases and discs.">
-  <title>GameKeepsake — Keep the feeling of a physical collection.</title>
-  <link rel="icon" type="image/png" href="icon.png">
-  <link rel="stylesheet" href="styles.css">
-  <script src="dist/site.js" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameKeepsake. Your collection, back in your hands.</title><meta name="description" content="GameKeepsake is a PC game launcher with 3D cases and discs.">
+<link rel="icon" href="./icon.png"><link rel="stylesheet" href="./styles.css"><script src="./dist/site.js" defer></script>
 </head>
 <body>
-  <header class="topbar"><a class="wordmark" href="#home"><span class="mark"></span>GameKeepsake</a><nav aria-label="Main navigation"><a href="#collection">Collection</a><a href="#features">Features</a><a href="#open-source">Open source</a></nav><div class="header-links"><a class="language-link" href="es/" hreflang="es" lang="es">ES</a><a class="nav-github" href="https://github.com/JuanjoMB98/gamekeepsake">GitHub <span aria-hidden="true">↗</span></a></div></header>
-  <main id="home">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy"><p class="eyebrow">A game launcher for collectors</p><h1 id="hero-title">Digital games.<br><span>Physical feeling.</span></h1><p class="hero-text">A home for the games you love. Rediscover the pleasure of browsing a physical collection, even when everything is digital.</p><div class="hero-actions"><a class="button primary" href="https://github.com/JuanjoMB98/gamekeepsake/releases">Download for Windows <span aria-hidden="true">↗</span></a><a class="text-link" href="#collection">See how it works <span aria-hidden="true">↓</span></a></div></div>
-      <div class="hero-demo" aria-label="Interactive demo of the launcher"><div class="demo-toolbar"><span class="demo-label"><span class="mark"></span> Your library</span><div class="segmented" aria-label="Collection view"><button id="demo-case" aria-pressed="true">Cases</button><button id="demo-disc" aria-pressed="false">Discs</button></div><button id="demo-flip" class="demo-flip">Rotate ↻</button></div>
-        <div id="stage" tabindex="0" role="region" aria-label="Interactive 3D collection. Drag to browse, use left and right arrows to select, and space to rotate."><canvas id="scribble" aria-hidden="true"></canvas><div id="fallback" hidden></div></div>
-        <div class="demo-selection"><button id="demo-prev" class="round" aria-label="Previous title">←</button><div><span class="demo-platform">PC · COLLECTION</span><h2 id="demo-title">Solstice</h2><span id="demo-index">3 / 5</span></div><button id="demo-next" class="round" aria-label="Next title">→</button></div>
-        <p class="demo-hint">Drag to explore · Rotate the case · Switch to discs</p>
-      </div>
-    </section>
-    <section class="statement section" id="collection"><p class="eyebrow">Why GameKeepsake?</p><h2>Games are more<br>than files.</h2><p>Remember the box, the artwork, the spine lined up on the shelf? Physical games gave our collections a personality. GameKeepsake brings a little of that feeling back to your PC — without getting in the way of playing.</p></section>
-    <section class="film-section section" id="trailer"><h2>See it in motion.</h2><video controls playsinline preload="none" poster="media/launch-poster.jpg" aria-label="Launch film"><source src="media/launch.mp4" type="video/mp4"></video><p class="film-caption">Original fictional game art. Real GameKeepsake 3D catalog.</p></section>
-    <section class="feature-section section" id="features">
-      <div class="section-intro"><p class="eyebrow">Designed around your collection</p><h2>Make every game<br>feel like yours.</h2><p>Less interface. More artwork. Everything you need, only when you need it.</p></div>
-      <div class="feature-grid">
-        <article class="feature feature-case"><div class="feature-copy"><h3>Cases you can turn.</h3><p>Front, spine and back. Explore realistic 3D cases with a mouse or the right stick. Import a full cover in a single PNG.</p></div><div class="case-visual" aria-hidden="true"><div class="visual-case back-case"><img id="feature-back" alt=""></div><div class="visual-case front-case"><img id="feature-front" alt=""></div></div></article>
-        <article class="feature feature-disc"><div class="feature-copy"><h3>Discs with personality.</h3><p>Switch to a disc collection, reuse cover artwork, or bring your own custom designs.</p></div><div class="disc-visual" aria-hidden="true"><div class="visual-disc"><img id="feature-disc" alt=""><span></span></div><div class="visual-disc second"><img id="feature-disc-two" alt=""><span></span></div></div></article>
-        <article class="feature feature-info"><div class="feature-copy"><h3>Details on demand.</h3><p>Descriptions, genres, release dates and screenshots, tucked away until you ask. Cached locally.</p></div><div class="mini-info"><div class="mini-image"><img id="feature-info-art" alt=""></div><div class="mini-data"><small>PC · INSTALLED</small><strong>Solstice</strong><span>Adventure · Exploration</span><p>A journey through the silence of a distant world.</p><div class="mini-line"></div><div class="mini-line short"></div><div class="mini-line"></div></div></div></article>
-        <article class="feature feature-tv"><div class="feature-copy"><h3>From desk to sofa.</h3><p>Full-screen TV mode with gamepad navigation, right-stick inspection and Moonlight-ready controls.</p></div><div class="tv-visual"><div class="tv-screen"><div class="tv-top">◎ &nbsp; Library <span>Cases</span></div><div class="tv-games"><img id="tv-cover-left" alt=""><img id="tv-cover" alt=""><img id="tv-cover-right" alt=""></div><strong>Solstice</strong><div class="tv-controls"><span>← → Browse</span><span>A Play</span><span>LB Details</span></div></div><div class="tv-stand"></div></div></article>
-      </div>
-    </section>
-    <section class="local section"><div><p class="eyebrow">Your games, your rules</p><h2>One library.<br>No extra account.</h2><p>Automatically discover installed Steam games or add any local Windows executable. Keep your artwork and game details on your own PC. Optional metadata providers extend your collection.</p></div><div class="local-list"><div><span class="small-icon">↳</span><div><strong>Steam discovery</strong><p>Find games in your installed libraries.</p></div></div><div><span class="small-icon">＋</span><div><strong>Manual games</strong><p>Add an executable, regardless of its store.</p></div></div><div><span class="small-icon">▧</span><div><strong>Local artwork and cache</strong><p>Choose sources, replace images and refresh only when needed.</p></div></div></div></section>
-    <section id="open-source" class="open-source section"><span class="mark large"></span><p class="eyebrow">Built in the open</p><h2>For the love<br>of collecting.</h2><p>GameKeepsake is built to be open source, personal and uncomplicated. A project for everyone who believes a digital library can still feel special.</p><a class="button primary" href="https://github.com/JuanjoMB98/gamekeepsake">View project on GitHub ↗</a><p class="release-note">Windows 10/11 · x64 · Preview release</p></section>
-  </main>
-  <footer><a class="wordmark" href="#home"><span class="mark"></span>GameKeepsake</a><span>By JuanjoMB98 · Independent project</span><a href="https://github.com/JuanjoMB98/gamekeepsake">Source code ↗</a></footer>
+<nav><b>GameKeepsake</b><a href="es/">ES</a><a href="https://github.com/JuanjoMB98/gamekeepsake">GitHub</a></nav>
+<header><h1>Your collection, back in your hands.</h1><p>GameKeepsake is a PC game launcher with 3D cases and discs.</p><a class="button" href="https://github.com/JuanjoMB98/gamekeepsake/releases">Download for Windows</a>
+<div id="stage" tabindex="0" role="region" aria-label="Collection discs. Arrow keys to choose, space to flip."><canvas id="scribble" aria-hidden="true"></canvas><div id="fallback" hidden></div></div>
+<div class="controls"><button id="demo-prev" aria-label="Previous">‹</button><div><strong id="demo-title" aria-live="polite"></strong><span id="demo-index"></span></div><button id="demo-next" aria-label="Next">›</button></div>
+<div class="modes"><button id="demo-case" aria-pressed="false">Cases</button><button id="demo-disc" aria-pressed="true">Discs</button><button id="demo-flip">Flip</button></div>
+<div id="shelf" aria-label="Shelf"></div></header>
+<main>
+<section class="why"><h2>Games are more than files.</h2><p>The box, the art, the spines lined up on a shelf. Get some of that feeling back without losing what matters: playing.</p></section>
+<section class="film" id="trailer"><h2>See it move.</h2><video controls playsinline preload="none" poster="./media/launch-poster.jpg"><source src="./media/launch.mp4" type="video/mp4"></video><p>Original covers for fictional games.</p></section>
+<section><h2>All yours. On your PC.</h2><div class="points"><div><h3>3D cases and discs</h3><p>Turn the front, spine and back, or add your own designs.</p></div><div><h3>No extra account</h3><p>Finds your Steam games and adds any Windows executable. Artwork and details are stored locally.</p></div><div><h3>From desk to couch</h3><p>Full-screen TV mode with controller support, designed with Moonlight in mind.</p></div></div></section>
+<section class="end"><h2>For the love of collecting.</h2><p>Open project. Windows 10/11 x64, preview release.</p><a class="button" href="https://github.com/JuanjoMB98/gamekeepsake/releases">Download for Windows</a><a class="button" href="https://github.com/JuanjoMB98/gamekeepsake">View on GitHub</a></section>
+</main>
+<footer>By JuanjoMB98. An independent project.</footer>
 </body>
 </html>

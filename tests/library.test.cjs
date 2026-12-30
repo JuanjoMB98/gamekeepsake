@@ -65,3 +65,13 @@ test('settings preserve download preference and chosen source across restarts',a
   assert.equal(reopened.data.autoDownload,false);assert.equal(reopened.data.sources['steam:42'],'igdb');
   assert.deepEqual(reopened.data.steamRoots,['D:/SteamLibrary']);
 });
+
+test('Steam ignores shared redistributables', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'launcher-redist-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const apps = path.join(dir, 'steamapps');
+  await fs.mkdir(path.join(apps, 'common', 'Shared'), { recursive: true });
+  await fs.writeFile(path.join(apps, 'appmanifest_228980.acf'),
+    '"AppState" { "appid" "228980" "name" "Steamworks Common Redistributables" "installdir" "Shared" "StateFlags" "4" }');
+  assert.deepEqual(await new SteamProvider(async () => {}, [dir]).discover(), []);
+});
