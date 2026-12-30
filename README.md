@@ -10,9 +10,9 @@
   <p><a href="https://github.com/JuanjoMB98/gamekeepsake/releases"><strong>Download for Windows</strong></a> · <a href="https://juanjomb98.github.io/gamekeepsake/">Website</a> · <a href="#features">Features</a> · <a href="README.es.md">Español</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
 </div>
 
-[![GameKeepsake launch film preview](website/media/launch-preview.gif)](https://juanjomb98.github.io/gamekeepsake/#trailer)
+[![GameKeepsake launch film preview](website/media/gamekeepsake-readme.gif)](https://juanjomb98.github.io/gamekeepsake/#trailer)
 
-<p align="center"><a href="https://juanjomb98.github.io/gamekeepsake/#trailer"><strong>Watch the launch film with sound</strong></a> · 24 seconds · <a href="website/media/launch.mp4">MP4</a> · <a href="promo/">Film source and credits</a></p>
+<p align="center"><a href="https://juanjomb98.github.io/gamekeepsake/#trailer"><strong>Watch the launch film with sound</strong></a> · 24 seconds · <a href="website/media/gamekeepsake-promo.mp4">MP4</a> · <a href="promo/">Film source and credits</a></p>
 
 ![Interactive DVD collection using original fictional cover art](assets/collection-preview.jpg)
 

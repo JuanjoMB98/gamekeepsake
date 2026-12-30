@@ -12,7 +12,7 @@ GameKeepsake nace del deseo de preservar la sensación del formato físico, aunq
 
 [English](README.md) · [Descargas](https://github.com/JuanjoMB98/gamekeepsake/releases)
 
-[![Vista previa animada de GameKeepsake](website/media/launch-preview.gif)](https://juanjomb98.github.io/gamekeepsake/es/#trailer)
+[![Vista previa animada de GameKeepsake](website/media/gamekeepsake-readme.gif)](https://juanjomb98.github.io/gamekeepsake/es/#trailer)
 
 [Ver vídeo promocional con sonido](https://juanjomb98.github.io/gamekeepsake/es/#trailer) · [Código y créditos del vídeo](promo/)
 
