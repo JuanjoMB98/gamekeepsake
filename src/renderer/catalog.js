@@ -7,6 +7,19 @@ const TAU = Math.PI * 2;
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 const damp = (a, b, rate, dt) => THREE.MathUtils.lerp(a, b, 1 - Math.exp(-rate * dt));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+// Landing-page layout: keep the display in the camera's vertical safe area,
+// while allowing the collection to continue naturally beyond the side edges.
+export function landingPosition(offset) {
+  const distance=Math.abs(offset);
+  return new THREE.Vector3(2.15*offset,.27*clamp(offset,-2,2),
+    .25*clamp(offset,-1,1)-.18*Math.max(0,distance-1));
+}
+export function landingScaleLimit(center, cameraZ, fov, parentScale, mode) {
+  // A bounding sphere covers every rotation of the physical disc or case.
+  const radius=mode==='disc'?1.001:Math.hypot(DVD_CASE.width/2+.002,DVD_CASE.height/2,DVD_CASE.depth/2+.002);
+  const slope=Math.tan(THREE.MathUtils.degToRad(fov/2))*.94;
+  return Math.max(.001,((cameraZ-center.z)*slope-Math.abs(center.y))/(radius*parentScale*Math.hypot(1,slope)));
+}
 const palette = ['#495c67','#666d5e','#6d5353','#4c5369','#786b54','#5e626a'];
 
 function makeTexture(title, source, isCase, onReady, fit='cover') {
@@ -186,8 +199,8 @@ function room(renderer) {
 }
 
 export class Catalog {
-  constructor(stage, callback, {wheelNavigation=true}={}) {
-    this.stage=stage;this.wheelNavigation=wheelNavigation;this.onSelect=callback;this.mode='disc';this.items=[];this.index=0;this.position=0;this.target=0;
+  constructor(stage, callback, {wheelNavigation=true,landingFraming=false}={}) {
+    this.stage=stage;this.wheelNavigation=wheelNavigation;this.landingFraming=landingFraming;this.onSelect=callback;this.mode='disc';this.items=[];this.index=0;this.position=0;this.target=0;
     this.objects=new Map();this.flip=0;this.inspection={pad:{x:0,y:0},mouse:{x:0,y:0}};this.wheelEnergy=0;this.wheelTime=0;this.wheelStep=0;
     this.canvas=document.querySelector('#scribble');this.ctx=this.canvas.getContext('2d');this.fallback=document.querySelector('#fallback');
     try {
@@ -290,17 +303,27 @@ export class Catalog {
     const inspection=this.pointer?.kind==='rotate'?this.inspection.mouse:this.inspection.pad;
     for(const [i,obj] of this.objects){
       const m=i-this.position,theta=.35*m,dist=Math.abs(m);
-      const px=narrow?2.2*m:Math.sin(theta)*2.3*2.4;
-      const py=narrow?-.45*Math.min(dist,2.5):.06*(1-Math.min(dist,1));
-      const pz=narrow?-.5*Math.min(dist,2.5):(1-Math.cos(theta))*2.4;
-      const active=i===this.index,scale=1-.2*Math.min(dist,1);
+      let px=narrow?2.2*m:Math.sin(theta)*2.3*2.4;
+      let py=narrow?-.45*Math.min(dist,2.5):.06*(1-Math.min(dist,1));
+      let pz=narrow?-.5*Math.min(dist,2.5):(1-Math.cos(theta))*2.4;
+      const active=i===this.index;let scale=1-.2*Math.min(dist,1);
+      if(this.landingFraming){
+        const local=landingPosition(m).applyQuaternion(this.parent.quaternion.clone().invert());
+        ({x:px,y:py,z:pz}=local);
+      }
       const yaw=(narrow?0:-theta)+(active?this.flip+inspection.x*.67:0)-clamp(.055*velocity,-.3,.3);
       const pitch=active?inspection.y*.55:0;
       const rate=Math.max(6.5,15-1.15*dist);
       const immediate=!obj.userData.animated||reduced.matches;
       const update=(old,v)=>immediate?v:damp(old,v,rate,dt);
       obj.position.set(update(obj.position.x,px),update(obj.position.y,py),update(obj.position.z,pz));
-      obj.scale.setScalar(update(obj.scale.x,scale));obj.rotation.y=update(obj.rotation.y,yaw);
+      if(this.landingFraming){
+        const center=obj.position.clone().multiplyScalar(this.parent.scale.x).applyQuaternion(this.parent.quaternion);
+        const limit=landingScaleLimit(center,this.camera.position.z,this.camera.fov,this.parent.scale.x,this.mode);
+        scale=Math.min(scale,limit);
+        obj.scale.setScalar(Math.min(limit,update(obj.scale.x,scale)));
+      }else obj.scale.setScalar(update(obj.scale.x,scale));
+      obj.rotation.y=update(obj.rotation.y,yaw);
       obj.rotation.x=update(obj.rotation.x,pitch);
       obj.userData.animated=true;
       moving ||= Math.abs(obj.position.x-px)>.002||Math.abs(obj.rotation.y-yaw)>.002||Math.abs(obj.rotation.x-pitch)>.002||Math.abs(obj.scale.x-scale)>.002;

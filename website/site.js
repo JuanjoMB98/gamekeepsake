@@ -17,7 +17,7 @@ const catalog=new Catalog(stage,i=>{
       window.scrollTo({top:window.scrollY+top+distance*i/lastIndex,behavior:'instant'});
     }
   }
-},{wheelNavigation:false});
+},{wheelNavigation:false,landingFraming:true});
 function render(){
   $('demo-title').textContent=games[selected].title;$('demo-index').textContent=(selected+1)+' / '+games.length;
   $('demo-prev').disabled=selected===0;$('demo-next').disabled=selected===games.length-1;
